@@ -1,0 +1,27 @@
+name: Push
+
+on:
+  push:
+    branches-ignore:
+      - master
+
+jobs:
+  continuous-integration:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up node version
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Build
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_OPTIONS: "--max-old-space-size=4096"
+        run: |
+          cp src/environments/.env.dev .env
+          npm i --force
+          npm run build

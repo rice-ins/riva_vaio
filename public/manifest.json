@@ -1,0 +1,15 @@
+{
+  "short_name": "VAIO 2027",
+  "name": "VAIO 2027 – Olympic Trí tuệ nhân tạo Việt Nam",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#f6f8fb",
+  "background_color": "#ffffff"
+}
