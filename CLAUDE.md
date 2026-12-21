@@ -22,7 +22,7 @@ Import tuyệt đối qua alias `@src/...`. Alias khai báo ở 3 nơi: `config-
 | `assets/` | Ảnh, icon, logo; import trực tiếp vào component. |
 | `components/` | Component dùng chung thế hệ cũ. |
 | `new-components/` | Component design system mới; biến thể style tách vào `variants.js`. Component dùng chung mới viết ở đây. |
-| `configs/` | `index.js` export biến môi trường (`process.env.REACT_APP_*`) và URL cố định. Chỉ đọc `process.env` ở đây. |
+| `configs/` | `index.js` export biến môi trường (`process.env.REACT_APP_*`) và URL cố định. Chỉ đọc `process.env` ở đây. Địa chỉ backend là `REACT_APP_API_URL`; trên Vercel đặt `BACKEND_URL` thay thế (`config-overrides.js` chép sang lúc build). |
 | `constants/` | Hằng số theo domain (`constants/<domain>.js`). `route.js` là map path; `index.js` chứa hằng dùng chung (`RESOURCE`, `LANGUAGE`). |
 | `containers/` | Màn hình và khối chức năng có logic (redux, gọi api). Sub-component của container đặt cùng folder (`AdminLayout/Sidebar.jsx`). |
 | `pages/` | Mỗi route một file `<Name>.jsx`, chỉ bọc container: `const Home = () => <HomeContainer />;` |
