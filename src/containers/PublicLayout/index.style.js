@@ -114,6 +114,59 @@ export const StyledPublicLayout = styled('div')`
   }
 `;
 
+export const StyledPartnerBar = styled('aside')`
+  background-color: ${COLOR.white};
+  border-bottom: 1px solid ${COLOR.border};
+  font-size: 12.5px;
+  color: ${COLOR.textSecondary};
+
+  .partner-bar-inner {
+    ${PUBLIC_CONTAINER}
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 24px;
+    row-gap: 4px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .partner-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .partner-group-label {
+    font-weight: 700;
+    color: ${COLOR.text};
+  }
+
+  .partner-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .partner-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+  }
+
+  .partner-logo {
+    height: 18px;
+    width: auto;
+    object-fit: contain;
+  }
+`;
+
 export const StyledHeader = styled('header')`
   position: sticky;
   top: 0;
@@ -375,6 +428,33 @@ export const StyledFooter = styled('footer')`
     font-size: 18px;
     font-style: italic;
     color: ${COLOR.primary};
+  }
+
+  /* Logo đặt trên ô nền trắng vì nhiều logo có chữ tối, không đọc được trên
+     nền footer. */
+  .footer-logos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-logo-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 12px;
+    border-radius: ${BORDER_RADIUS};
+    background-color: ${COLOR.white};
+  }
+
+  .footer-logo {
+    height: 28px;
+    max-width: 96px;
+    object-fit: contain;
   }
 
   .footer-heading {

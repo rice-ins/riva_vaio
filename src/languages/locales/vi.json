@@ -415,5 +415,8 @@
   "registration": "Đăng ký chung kết",
   "serverError": "Đã có lỗi xảy ra, vui lòng thử lại",
   "tooManyRequestsError": "Bạn thao tác quá nhanh, vui lòng thử lại sau",
-  "unauthorizedError": "Phiên đăng nhập đã hết hạn"
+  "unauthorizedError": "Phiên đăng nhập đã hết hạn",
+  "pubPatrons": "Bảo trợ",
+  "pubOrganisers": "Đơn vị tổ chức",
+  "pubPartnersLabel": "Đơn vị bảo trợ và tổ chức"
 }

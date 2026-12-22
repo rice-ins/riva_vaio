@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import appRoutes from '@src/router/appRoutes';
 import PublicChannelLink from '@src/new-components/PublicChannelLink';
 import { OFFICIAL_CHANNELS } from '@src/services/publicInfo';
+import { FOOTER_PARTNERS } from './partners';
 import { StyledFooter } from './index.style';
 
 const navRoutes = appRoutes.filter((route) => route.nav);
@@ -21,6 +22,17 @@ const Footer = () => {
           </p>
           <p className="footer-name">{t('pubEventFullName')}</p>
           <p className="footer-slogan">{t('pubSlogan')}</p>
+          <ul className="footer-logos" aria-label={t('pubPartnersLabel')}>
+            {FOOTER_PARTNERS.map((partner) => (
+              <li key={partner.key} className="footer-logo-tile">
+                <img
+                  src={partner.logo}
+                  alt={partner.name}
+                  className="footer-logo"
+                />
+              </li>
+            ))}
+          </ul>
         </div>
 
         <nav className="footer-column" aria-label={t('pubFooterNav')}>
