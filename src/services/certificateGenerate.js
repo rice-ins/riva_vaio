@@ -1,4 +1,4 @@
-// Tạo giấy chứng nhận tham dự: ghép họ tên và lớp / trường của thí sinh lên
+// Tạo giấy chứng nhận thành tích xuất sắc: ghép họ tên và lớp / trường của thí sinh lên
 // phôi PDF. Chạy trong trình duyệt của admin; file tạo ra được tải lên như
 // chứng chỉ upload tay (tên <SBD>.pdf).
 //

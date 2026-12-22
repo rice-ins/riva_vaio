@@ -56,7 +56,7 @@ const fetchAllCandidates = async (scope) => {
   }
 };
 
-// Tạo chứng chỉ tham dự từ phôi admin chọn trên máy, rồi tải lên như upload
+// Tạo giấy chứng nhận thành tích xuất sắc từ phôi admin chọn trên máy, rồi tải lên như upload
 // tay. Chạy trong trình duyệt: tạo từng file, gửi theo nhóm 20 file; lỗi thì
 // dừng và báo còn bao nhiêu thí sinh chưa xong để bấm chạy lại.
 const CertificateGenerate = ({ refreshKey, onGenerated }) => {
