@@ -360,5 +360,16 @@
   "adminCertGenTemplateNone": "No template chosen",
   "adminCertGenTemplateInvalid": "This file could not be read. Choose the PDF template.",
   "adminCertGenTemplateSize": "This template is not A4 landscape like the sample, so text may be misplaced. Use Preview to check before generating.",
-  "adminCertGenTemplateMultiPage": "The template has several pages; only the first is filled in. Use Preview to check before generating."
+  "adminCertGenTemplateMultiPage": "The template has several pages; only the first is filled in. Use Preview to check before generating.",
+  "adminCertRegen": "Regenerate",
+  "adminCertRegenAria": "Regenerate the certificate of {{sbd}}",
+  "adminCertRegenTitle": "Regenerate certificate",
+  "adminCertRegenText": "The new certificate for {{sbd}} – {{name}} uses the candidate's current details. Check the preview, then click Save new certificate to replace the old one.",
+  "adminCertRegenEdited": "You just changed details printed on this candidate's certificate. The stored certificate still shows the old details.",
+  "adminCertRegenPickTemplate": "Pick the template to preview the new certificate.",
+  "adminCertRegenGenerating": "Generating the new certificate…",
+  "adminCertRegenSave": "Save new certificate",
+  "adminCertRegenLater": "Later",
+  "adminCertRegenSaved": "Saved the new certificate of {{value}}",
+  "adminCertRegenUnmatched": "The server could not match the file to this candidate. Reload the page and try again."
 }

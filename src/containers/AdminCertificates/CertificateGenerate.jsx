@@ -13,7 +13,6 @@ import {
 } from '@mui/material';
 import {
   AutoAwesomeOutlined as GenerateIcon,
-  PictureAsPdfOutlined as TemplateIcon,
   VisibilityOutlined as PreviewIcon,
 } from '@mui/icons-material';
 import apis from '@src/apis';
@@ -21,11 +20,10 @@ import AdminButton from '@src/new-components/AdminButton';
 import AdminCard from '@src/new-components/AdminCard';
 import AdminConfirmDialog from '@src/new-components/AdminConfirmDialog';
 import useAdminNotify from '@src/hooks/useAdminNotify';
-import {
-  generateCertificate,
-  readTemplate,
-} from '@src/services/certificateGenerate';
+import useCertificateTemplate from '@src/hooks/useCertificateTemplate';
+import { generateCertificate } from '@src/services/certificateGenerate';
 import { saveBlob } from '@src/utils/adminFile';
+import CertificateTemplatePicker from './CertificateTemplatePicker';
 
 const SCOPE = { MISSING: 'missing', ALL: 'all' };
 const PAGE_SIZE = 100;
@@ -64,12 +62,9 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
   const { getErrorText } = useAdminNotify();
   const mountedRef = useRef(true);
   const cancelRef = useRef(false);
-  const templateInputRef = useRef(null);
 
   // Phôi chỉ giữ trong bộ nhớ của tab này, không gửi lên server.
-  const [template, setTemplate] = useState(null); // kết quả readTemplate
-  const [templateLoading, setTemplateLoading] = useState(false);
-  const [templateError, setTemplateError] = useState('');
+  const [template] = useCertificateTemplate();
   const [scope, setScope] = useState(SCOPE.MISSING);
   const [counts, setCounts] = useState({ missing: null, all: null });
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -139,26 +134,6 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
     someError && someError.isAxiosError
       ? getErrorText(someError, 'adminCertGenFailed')
       : t('adminCertGenFailed');
-
-  const handleTemplateFile = async (event) => {
-    const file = event.target.files && event.target.files[0];
-    // Cho phép chọn lại đúng file đó sau khi đã sửa.
-    // eslint-disable-next-line no-param-reassign
-    event.target.value = '';
-    if (!file) return;
-    setTemplateLoading(true);
-    setTemplateError('');
-    try {
-      const loaded = await readTemplate(file);
-      if (mountedRef.current) setTemplate(loaded);
-    } catch (readError) {
-      if (mountedRef.current) {
-        setTemplate(null);
-        setTemplateError(t('adminCertGenTemplateInvalid'));
-      }
-    }
-    if (mountedRef.current) setTemplateLoading(false);
-  };
 
   const handlePreview = async () => {
     setPreviewing(true);
@@ -249,43 +224,10 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
     >
       <Prompt when={running} message={t('adminCertGenLeave')} />
 
-      <div className="generate-template">
-        <input
-          ref={templateInputRef}
-          type="file"
-          accept=".pdf,application/pdf"
-          hidden
-          onChange={handleTemplateFile}
-        />
-        <AdminButton
-          variant="outlined"
-          startIcon={<TemplateIcon />}
-          loading={templateLoading}
-          disabled={running}
-          onClick={() => templateInputRef.current.click()}
-        >
-          {template
-            ? t('adminCertGenTemplateChange')
-            : t('adminCertGenTemplatePick')}
-        </AdminButton>
-        <span className="generate-template-name">
-          {template ? template.fileName : t('adminCertGenTemplateNone')}
-        </span>
-      </div>
-      {templateError && (
-        <Alert severity="error" className="generate-alert">
-          {templateError}
-        </Alert>
-      )}
-      {template && (!template.sizeMatches || template.pageCount > 1) && (
-        <Alert severity="warning" className="generate-alert">
-          {t(
-            template.sizeMatches
-              ? 'adminCertGenTemplateMultiPage'
-              : 'adminCertGenTemplateSize',
-          )}
-        </Alert>
-      )}
+      <CertificateTemplatePicker
+        className="generate-template"
+        disabled={running}
+      />
 
       <div className="generate-controls">
         <ToggleButtonGroup

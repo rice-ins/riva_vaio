@@ -11,6 +11,7 @@ import {
   Tooltip,
 } from '@mui/material';
 import {
+  AutorenewRounded as RegenerateIcon,
   DeleteOutlineRounded as DeleteIcon,
   FileDownloadOutlined as DownloadIcon,
   SearchRounded as SearchIcon,
@@ -27,6 +28,7 @@ import useDebounce from '@src/hooks/useDebounce';
 import { formatDateTime } from '@src/utils/adminDate';
 import { formatFileSize, saveBlobResponse } from '@src/utils/adminFile';
 import CertificateGenerate from './CertificateGenerate';
+import CertificateRegenerateDialog from './CertificateRegenerateDialog';
 import { StyledAdminCertificates } from './index.style';
 
 const dash = (value) => value || '—';
@@ -50,6 +52,7 @@ const AdminCertificates = () => {
   const [deleting, setDeleting] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [regenerating, setRegenerating] = useState(null);
   // Tăng mỗi khi danh sách chứng chỉ đổi để khối Tạo chứng chỉ đếm lại.
   const [changeKey, setChangeKey] = useState(0);
 
@@ -149,6 +152,15 @@ const AdminCertificates = () => {
           sticky: true,
           render: (row) => (
             <>
+              <Tooltip title={t('adminCertRegen')}>
+                <IconButton
+                  size="small"
+                  aria-label={t('adminCertRegenAria', { sbd: row.sbd })}
+                  onClick={() => setRegenerating(row)}
+                >
+                  <RegenerateIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
               <Tooltip title={t('adminDownload')}>
                 <span>
                   <IconButton
@@ -277,6 +289,15 @@ const AdminCertificates = () => {
           minWidth={760}
         />
       </AdminCard>
+
+      <CertificateRegenerateDialog
+        candidate={regenerating}
+        onClose={() => setRegenerating(null)}
+        onSaved={() => {
+          setRegenerating(null);
+          handleChanged();
+        }}
+      />
 
       <AdminConfirmDialog
         open={!!deleting}
