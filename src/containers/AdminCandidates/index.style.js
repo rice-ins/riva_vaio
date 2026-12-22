@@ -41,12 +41,6 @@ export const StyledAdminCandidates = styled('div')`
   .cell-muted {
     color: ${COLOR.textSecondary};
   }
-
-  .cell-registration {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
 `;
 
 export const StyledCandidateEditDialog = styled(StyledAdminDialog)`

@@ -1,34 +1,25 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowForwardRounded,
   CardMembershipOutlined,
   CheckCircleRounded,
   FavoriteBorderRounded,
-  HourglassTopRounded,
-  HowToRegOutlined,
   ScheduleRounded,
 } from '@mui/icons-material';
-import Button from '@src/new-components/Button';
 import PublicInfoList from '@src/new-components/PublicInfoList';
 import PublicNotice from '@src/new-components/PublicNotice';
 import PublicSbdTicket from '@src/new-components/PublicSbdTicket';
-import ROUTE from '@src/constants/route';
-import { REGISTRATION_STATUS } from '@src/services/guest';
 import { isoToDisplayDate } from '@src/utils/date';
 import CertificateDownload from './CertificateDownload';
+import EditRequest from './EditRequest';
 
-const getResultView = (round2Qualified, registered) => {
+const getResultView = (round2Qualified) => {
   if (round2Qualified === true)
     return {
       className: 'result-row-success',
       icon: CheckCircleRounded,
       title: 'lookupQualifiedTitle',
-      // Đã có đăng ký thì không mời "hoàn tất đăng ký" nữa.
-      text: registered
-        ? 'lookupQualifiedRegisteredText'
-        : 'lookupQualifiedText',
+      text: 'lookupQualifiedText',
     };
   if (round2Qualified === false)
     return {
@@ -45,7 +36,7 @@ const getResultView = (round2Qualified, registered) => {
   };
 };
 
-const LookupResult = ({ data, headingRef }) => {
+const LookupResult = ({ data, headingRef, onEditRequested }) => {
   const { t } = useTranslation();
   const {
     sbd,
@@ -56,17 +47,12 @@ const LookupResult = ({ data, headingRef }) => {
     province,
     region,
     round2Qualified,
+    sbd2,
     certificateAvailable,
-    registration,
   } = data;
 
-  const registrationUrl = `${ROUTE.REGISTRATION}?sbd=${encodeURIComponent(
-    sbd,
-  )}`;
-  const result = getResultView(round2Qualified, Boolean(registration));
+  const result = getResultView(round2Qualified);
   const ResultIcon = result.icon;
-  const status = registration && registration.status;
-  const showRegistration = Boolean(registration) || round2Qualified === true;
 
   const infoItems = [
     { key: 'dob', label: t('pubFieldDob'), value: isoToDisplayDate(dob) },
@@ -91,6 +77,7 @@ const LookupResult = ({ data, headingRef }) => {
 
       <div className="result-section">
         <PublicInfoList items={infoItems} />
+        <EditRequest candidate={data} onSubmitted={onEditRequested} />
       </div>
 
       <section className="result-section" aria-labelledby="lookup-result-h">
@@ -104,6 +91,17 @@ const LookupResult = ({ data, headingRef }) => {
             <p className="result-row-text">{t(result.text)}</p>
           </div>
         </div>
+        {round2Qualified === true && (
+          <div className="result-sbd2">
+            {sbd2 ? (
+              <PublicSbdTicket sbd2={sbd2} fullName={fullName} sbd={sbd} />
+            ) : (
+              <PublicNotice tone="info" title={t('lookupSbd2MissingTitle')}>
+                <p>{t('lookupSbd2MissingText')}</p>
+              </PublicNotice>
+            )}
+          </div>
+        )}
       </section>
 
       <section className="result-section" aria-labelledby="lookup-cert-h">
@@ -134,81 +132,6 @@ const LookupResult = ({ data, headingRef }) => {
           </div>
         </div>
       </section>
-
-      {showRegistration && (
-        <section className="result-section" aria-labelledby="lookup-reg-h">
-          <h3 id="lookup-reg-h" className="result-section-title">
-            {t('lookupRegistrationHeading')}
-          </h3>
-
-          {!registration && (
-            <div className="result-row result-row-cta">
-              <HowToRegOutlined
-                className="result-row-icon"
-                aria-hidden="true"
-              />
-              <div className="result-row-body">
-                <p className="result-row-title">{t('lookupRegNoneTitle')}</p>
-                <p className="result-row-text">{t('lookupRegNoneText')}</p>
-                <div className="result-row-action">
-                  <Button
-                    component={Link}
-                    to={registrationUrl}
-                    endIcon={<ArrowForwardRounded />}
-                  >
-                    {t('lookupRegNoneCta')}
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {status === REGISTRATION_STATUS.PENDING && (
-            <PublicNotice
-              tone="info"
-              icon={HourglassTopRounded}
-              title={t('pubRegPendingTitle')}
-            >
-              <p>{t('pubRegPendingText')}</p>
-            </PublicNotice>
-          )}
-
-          {status === REGISTRATION_STATUS.APPROVED && (
-            <>
-              <p className="result-approved-text">
-                {t('lookupRegApprovedText')}
-              </p>
-              <PublicSbdTicket
-                sbd2={registration.sbd2}
-                fullName={fullName}
-                sbd={sbd}
-              />
-            </>
-          )}
-
-          {status === REGISTRATION_STATUS.REJECTED && (
-            <PublicNotice
-              tone="error"
-              title={t('pubRegRejectedTitle')}
-              action={
-                <Button
-                  component={Link}
-                  to={registrationUrl}
-                  endIcon={<ArrowForwardRounded />}
-                >
-                  {t('pubRegAgainCta')}
-                </Button>
-              }
-            >
-              <p>
-                <strong>{t('pubRejectReasonLabel')}</strong>{' '}
-                {registration.rejectReason || t('pubRejectReasonEmpty')}
-              </p>
-              <p>{t('pubRegRejectedText')}</p>
-            </PublicNotice>
-          )}
-        </section>
-      )}
     </article>
   );
 };

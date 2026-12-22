@@ -1,18 +1,17 @@
 import {
   GridViewOutlined as DashboardIcon,
   PeopleAltOutlined as CandidatesIcon,
-  HowToRegOutlined as RegistrationsIcon,
+  DriveFileRenameOutlineRounded as EditRequestsIcon,
   CardMembershipOutlined as CertificatesIcon,
   SettingsOutlined as SettingsIcon,
 } from '@mui/icons-material';
 import Home from '@src/pages/Home';
 import Handbook from '@src/pages/Handbook';
 import Lookup from '@src/pages/Lookup';
-import Registration from '@src/pages/Registration';
 import AdminLogin from '@src/pages/AdminLogin';
 import Dashboard from '@src/pages/Dashboard';
 import AdminCandidates from '@src/pages/AdminCandidates';
-import AdminRegistrations from '@src/pages/AdminRegistrations';
+import AdminEditRequests from '@src/pages/AdminEditRequests';
 import AdminCertificates from '@src/pages/AdminCertificates';
 import AdminSettings from '@src/pages/AdminSettings';
 import routes from '@src/constants/route';
@@ -56,17 +55,6 @@ export default [
     nav: true,
   },
   {
-    name: 'registration',
-    path: routes.REGISTRATION,
-    component: Registration,
-    exact: true,
-    restricted: false,
-    isPrivate: false,
-    sidebar: false,
-    layout: true,
-    nav: true,
-  },
-  {
     name: 'adminLogin',
     path: routes.ADMIN_LOGIN,
     component: AdminLogin,
@@ -96,10 +84,10 @@ export default [
     sidebar: true,
   },
   {
-    name: 'adminRegistrations',
-    path: routes.ADMIN_REGISTRATIONS,
-    component: AdminRegistrations,
-    icon: RegistrationsIcon,
+    name: 'adminEditRequests',
+    path: routes.ADMIN_EDIT_REQUESTS,
+    component: AdminEditRequests,
+    icon: EditRequestsIcon,
     exact: true,
     restricted: false,
     isPrivate: true,

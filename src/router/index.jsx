@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { BrowserRouter, Switch, Route } from 'react-router-dom';
+import { BrowserRouter, Redirect, Switch, Route } from 'react-router-dom';
 import { Box, CircularProgress } from '@mui/material';
 
 import AdminLayout from '@src/containers/AdminLayout';
@@ -8,6 +8,7 @@ import PublicLayout from '@src/containers/PublicLayout';
 import PageNotFound from '@src/pages/PageNotFound';
 import actions from '@src/redux/actions';
 import { ACCESS_TOKEN_KEY } from '@src/constants';
+import routes from '@src/constants/route';
 import PrivateRoute from './PrivateRoute';
 import PublicRoute from './PublicRoute';
 import appRoutes from './appRoutes';
@@ -62,6 +63,16 @@ const AppRouter = () => {
             <Switch>{layoutRoutes.map(renderPublicRoute)}</Switch>
           </PublicLayout>
         </Route>
+        {/* Trang đăng ký vòng 2 đã bỏ: link cũ (kèm ?sbd=) về trang tra cứu. */}
+        <Route
+          exact
+          path="/dang-ky"
+          render={({ location }) => (
+            <Redirect
+              to={{ pathname: routes.LOOKUP, search: location.search }}
+            />
+          )}
+        />
         {plainRoutes.map(renderPublicRoute)}
         {/* Mọi trang admin dùng chung một AdminLayout để sidebar không
             mount lại khi chuyển trang. Path không exact: /admin/<bất kỳ>

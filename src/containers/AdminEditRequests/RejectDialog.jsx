@@ -7,8 +7,8 @@ import useAdminNotify from '@src/hooks/useAdminNotify';
 
 const MAX_REASON_LENGTH = 500;
 
-// Từ chối một đăng ký: bắt buộc nhập lý do (thí sinh sẽ đọc được lý do này).
-const RejectDialog = ({ registration, onClose, onRejected }) => {
+// Từ chối một yêu cầu chỉnh sửa: bắt buộc nhập lý do (thí sinh sẽ đọc được lý do này).
+const RejectDialog = ({ request, onClose, onRejected }) => {
   const { t } = useTranslation();
   const { getErrorText } = useAdminNotify();
   const [reason, setReason] = useState('');
@@ -17,13 +17,13 @@ const RejectDialog = ({ registration, onClose, onRejected }) => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (registration) {
+    if (request) {
       setReason('');
       setTouched(false);
       setBusy(false);
       setError('');
     }
-  }, [registration]);
+  }, [request]);
 
   const trimmed = reason.trim();
 
@@ -33,8 +33,8 @@ const RejectDialog = ({ registration, onClose, onRejected }) => {
     setBusy(true);
     setError('');
     try {
-      const { result } = await apis.admin.rejectRegistration(
-        registration.id,
+      const { result } = await apis.admin.rejectEditRequest(
+        request.id,
         trimmed,
       );
       onRejected(result);
@@ -46,7 +46,7 @@ const RejectDialog = ({ registration, onClose, onRejected }) => {
 
   return (
     <AdminConfirmDialog
-      open={!!registration}
+      open={!!request}
       danger
       maxWidth="sm"
       focusCancel={false}
@@ -57,12 +57,12 @@ const RejectDialog = ({ registration, onClose, onRejected }) => {
       onConfirm={handleConfirm}
       onClose={onClose}
     >
-      {registration && (
+      {request && (
         <>
           <p>
             {t('adminRejectText', {
-              sbd: registration.sbd,
-              name: registration.fullName,
+              sbd: request.sbd,
+              name: request.fullName,
             })}
           </p>
           <TextField

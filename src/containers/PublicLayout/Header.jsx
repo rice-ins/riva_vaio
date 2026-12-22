@@ -15,12 +15,10 @@ import { OFFICIAL_CHANNELS } from '@src/services/publicInfo';
 import { StyledHeader, StyledMobileMenu } from './index.style';
 
 const navRoutes = appRoutes.filter((route) => route.nav);
-// Trang đăng ký là hành động chính của trang: hiện thành nút, không lặp lại
+// Trang tra cứu là hành động chính của trang: hiện thành nút, không lặp lại
 // trong dãy link.
-const linkRoutes = navRoutes.filter(
-  (route) => route.path !== ROUTE.REGISTRATION,
-);
-const ctaRoute = navRoutes.find((route) => route.path === ROUTE.REGISTRATION);
+const linkRoutes = navRoutes.filter((route) => route.path !== ROUTE.LOOKUP);
+const ctaRoute = navRoutes.find((route) => route.path === ROUTE.LOOKUP);
 const hotline = OFFICIAL_CHANNELS.find((channel) => channel.key === 'hotline');
 
 const Wordmark = ({ label }) => (

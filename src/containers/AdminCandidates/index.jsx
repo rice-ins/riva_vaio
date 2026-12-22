@@ -37,11 +37,6 @@ import Round2ImportDialog from './Round2ImportDialog';
 import { StyledAdminCandidates } from './index.style';
 
 const BOOLEAN_FILTERS = ['', 'true', 'false'];
-const REGISTRATION_TONE = {
-  pending: 'warning',
-  approved: 'success',
-  rejected: 'error',
-};
 
 const readBooleanQuery = (query, name) => {
   const value = query.get(name);
@@ -156,8 +151,8 @@ const AdminCandidates = () => {
     } catch (requestError) {
       const { errorCode } = getApiError(requestError);
       setDeleteError(
-        errorCode === 'CANDIDATE_HAS_REGISTRATION'
-          ? t('adminCandidateHasRegistration')
+        errorCode === 'CANDIDATE_QUALIFIED'
+          ? t('adminCandidateQualified')
           : getErrorText(requestError, 'adminDeleteFailed'),
       );
     }
@@ -180,6 +175,16 @@ const AdminCandidates = () => {
       key: 'sbd',
       label: t('adminFieldSbd'),
       render: (row) => <span className="cell-strong">{row.sbd}</span>,
+    },
+    {
+      key: 'sbd2',
+      label: t('adminFieldSbd2'),
+      render: (row) =>
+        row.round2Qualified && row.sbd2 ? (
+          <span className="cell-strong">{row.sbd2}</span>
+        ) : (
+          <span className="cell-muted">{t('adminSbd2NotIssued')}</span>
+        ),
     },
     { key: 'fullName', label: t('adminFieldFullName'), minWidth: 160 },
     {
@@ -236,23 +241,6 @@ const AdminCandidates = () => {
         ),
     },
     {
-      key: 'registration',
-      label: t('adminColRegistration'),
-      render: (row) =>
-        row.registration ? (
-          <span className="cell-registration">
-            <AdminStatusChip tone={REGISTRATION_TONE[row.registration.status]}>
-              {t(`adminStatus_${row.registration.status}`)}
-            </AdminStatusChip>
-            {row.registration.sbd2 && (
-              <span className="cell-strong">{row.registration.sbd2}</span>
-            )}
-          </span>
-        ) : (
-          <span className="cell-muted">{t('adminNotRegistered')}</span>
-        ),
-    },
-    {
       key: 'actions',
       label: t('adminColActions'),
       align: 'right',
@@ -301,7 +289,7 @@ const AdminCandidates = () => {
     </TextField>
   );
 
-  const blockedByRegistration = !!(deleting && deleting.registration);
+  const blockedByRound2 = !!(deleting && deleting.round2Qualified);
 
   return (
     <StyledAdminCandidates>
@@ -469,10 +457,9 @@ const AdminCandidates = () => {
         title={t('adminDeleteCandidateTitle')}
         confirmLabel={t('adminDeleteCandidateConfirm')}
         loading={deleteBusy}
-        confirmDisabled={blockedByRegistration}
+        confirmDisabled={blockedByRound2}
         error={
-          deleteError ||
-          (blockedByRegistration ? t('adminCandidateHasRegistration') : '')
+          deleteError || (blockedByRound2 ? t('adminCandidateQualified') : '')
         }
         onConfirm={handleDelete}
         onClose={() => setDeleting(null)}

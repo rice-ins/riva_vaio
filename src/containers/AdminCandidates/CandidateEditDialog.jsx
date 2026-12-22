@@ -55,8 +55,9 @@ const toForm = (candidate) =>
   );
 
 // Sửa thông tin một thí sinh (PATCH). Chỉ gửi các trường đã đổi.
-// SBD vòng 1 sửa được khi thí sinh chưa có đăng ký vòng 2 (server trả 409
-// CANDIDATE_HAS_REGISTRATION nếu đã có, SBD_EXISTS nếu trùng thí sinh khác).
+// Bật "Được vào vòng 2" thì server cấp luôn SBD vòng 2 (400
+// SBD_PREFIX_REQUIRED nếu chưa đặt mã). SBD vòng 1 trùng thí sinh khác thì
+// server trả 409 SBD_EXISTS.
 const CandidateEditDialog = ({ candidate, onClose, onSaved }) => {
   const { t } = useTranslation();
   const { getErrorText } = useAdminNotify();
@@ -78,8 +79,6 @@ const CandidateEditDialog = ({ candidate, onClose, onSaved }) => {
   }, [candidate]);
 
   if (!candidate || !form) return null;
-
-  const sbdLocked = !!candidate.registration;
 
   const handleClose = () => {
     if (!saving) onClose();
@@ -150,8 +149,6 @@ const CandidateEditDialog = ({ candidate, onClose, onSaved }) => {
         );
       } else if (errorCode === 'SBD_EXISTS') {
         setFieldErrors({ sbd: t('adminSbdExists') });
-      } else if (errorCode === 'CANDIDATE_HAS_REGISTRATION') {
-        setFieldErrors({ sbd: t('adminSbdLockedByRegistration') });
       }
       setError(getErrorText(requestError, 'adminSaveFailed'));
       setSaving(false);
@@ -161,10 +158,7 @@ const CandidateEditDialog = ({ candidate, onClose, onSaved }) => {
   const fieldHelper = (name) => {
     if (fieldErrors[name]) return fieldErrors[name];
     if (name === 'dob') return t('adminDateHelper');
-    if (name === 'sbd')
-      return t(
-        sbdLocked ? 'adminSbdLockedByRegistration' : 'adminSbdEditHelper',
-      );
+    if (name === 'sbd') return t('adminSbdEditHelper');
     return '';
   };
 
@@ -197,7 +191,7 @@ const CandidateEditDialog = ({ candidate, onClose, onSaved }) => {
                   label={t(label)}
                   value={form[name]}
                   required={required}
-                  disabled={saving || (name === 'sbd' && sbdLocked)}
+                  disabled={saving}
                   placeholder={name === 'dob' ? t('adminDatePlaceholder') : ''}
                   error={!!fieldErrors[name]}
                   helperText={fieldHelper(name)}

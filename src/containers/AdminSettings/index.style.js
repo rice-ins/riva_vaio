@@ -115,10 +115,6 @@ export const StyledAdminSettings = styled('div')`
     color: ${COLOR.textSecondary};
   }
 
-  .settings-switch-warning {
-    margin-top: 8px;
-  }
-
   .settings-changed {
     padding: 0 8px;
     border-radius: ${BUTTON_RADIUS};

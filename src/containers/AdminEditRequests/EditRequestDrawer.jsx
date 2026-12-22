@@ -5,40 +5,36 @@ import { CloseRounded as CloseIcon } from '@mui/icons-material';
 import AdminButton from '@src/new-components/AdminButton';
 import AdminStatusChip from '@src/new-components/AdminStatusChip';
 import { formatDate, formatDateTime } from '@src/utils/adminDate';
-import { COMPARE_FIELDS, STATUS, STATUS_TONE, getSubmittedAt } from './helpers';
-import { StyledRegistrationDetail } from './index.style';
+import { COMPARE_FIELDS, STATUS, STATUS_TONE } from './helpers';
+import { StyledEditRequestDetail } from './index.style';
 
 const show = (value, isDate) => {
   if (value === null || value === undefined || value === '') return '';
   return isDate ? formatDate(value) : String(value);
 };
 
-// So sánh thông tin gốc (danh sách vòng 1) với thông tin thí sinh gửi khi
-// đăng ký, từng trường một; trường bị sửa được tô nền và gắn nhãn "Đã sửa".
-const RegistrationDetailDrawer = ({
-  registration,
-  onClose,
-  onApprove,
-  onReject,
-}) => {
+// So sánh thông tin lúc thí sinh gửi yêu cầu với thông tin thí sinh muốn sửa,
+// từng trường một; trường cần sửa được tô nền và gắn nhãn.
+const EditRequestDrawer = ({ request, onClose, onApprove, onReject }) => {
   const { t } = useTranslation();
-  const open = !!registration;
+  const open = !!request;
   // Giữ nội dung lần mở gần nhất trong lúc ngăn kéo trượt ra để không bị trống.
   const lastRef = useRef(null);
-  if (registration) lastRef.current = registration;
-  const data = registration || lastRef.current || {};
+  if (request) lastRef.current = request;
+  const data = request || lastRef.current || {};
   const original = data.original || {};
+  const requested = data.requested || {};
   const changedFields = data.changedFields || [];
 
   return (
     <Drawer anchor="right" open={open} onClose={onClose}>
-      <StyledRegistrationDetail
+      <StyledEditRequestDetail
         role="dialog"
-        aria-labelledby="registration-detail-title"
+        aria-labelledby="edit-request-detail-title"
       >
         <header className="detail-header">
           <div className="detail-heading">
-            <h2 id="registration-detail-title" className="detail-title">
+            <h2 id="edit-request-detail-title" className="detail-title">
               {data.fullName}
             </h2>
             <div className="detail-meta">
@@ -62,22 +58,18 @@ const RegistrationDetailDrawer = ({
             <dl className="detail-facts">
               <div>
                 <dt>{t('adminColSubmittedAt')}</dt>
-                <dd>{formatDateTime(getSubmittedAt(data)) || '—'}</dd>
+                <dd>{formatDateTime(data.createdAt) || '—'}</dd>
               </div>
-              {data.status === STATUS.APPROVED && (
+              {data.status !== STATUS.PENDING && (
                 <>
                   <div>
-                    <dt>{t('adminFieldSbd2')}</dt>
-                    <dd className="detail-sbd2">{data.sbd2 || '—'}</dd>
+                    <dt>{t('adminHandledAt')}</dt>
+                    <dd>{formatDateTime(data.handledAt) || '—'}</dd>
                   </div>
-                  <div>
-                    <dt>{t('adminApprovedAt')}</dt>
-                    <dd>{formatDateTime(data.approvedAt) || '—'}</dd>
-                  </div>
-                  {typeof data.approvedBy === 'string' && data.approvedBy && (
+                  {data.handledBy && (
                     <div>
-                      <dt>{t('adminApprovedBy')}</dt>
-                      <dd>{data.approvedBy}</dd>
+                      <dt>{t('adminHandledBy')}</dt>
+                      <dd>{data.handledBy}</dd>
                     </div>
                   )}
                 </>
@@ -94,9 +86,7 @@ const RegistrationDetailDrawer = ({
 
           <h3 className="detail-section-title">{t('adminCompareTitle')}</h3>
           <p className="detail-section-description">
-            {changedFields.length > 0
-              ? t('adminCompareChanged', { total: changedFields.length })
-              : t('adminCompareUnchanged')}
+            {t('adminCompareChanged', { total: changedFields.length })}
           </p>
 
           <div className="detail-compare">
@@ -105,14 +95,14 @@ const RegistrationDetailDrawer = ({
                 <tr>
                   <th scope="col">{t('adminCompareField')}</th>
                   <th scope="col">{t('adminCompareOriginal')}</th>
-                  <th scope="col">{t('adminCompareSubmitted')}</th>
+                  <th scope="col">{t('adminCompareRequested')}</th>
                 </tr>
               </thead>
               <tbody>
                 {COMPARE_FIELDS.map(({ name, label, date }) => {
                   const changed = changedFields.includes(name);
                   const before = show(original[name], date);
-                  const after = show(data[name], date);
+                  const after = show(requested[name], date);
                   return (
                     <tr key={name} className={changed ? 'compare-changed' : ''}>
                       <th scope="row">
@@ -147,13 +137,13 @@ const RegistrationDetailDrawer = ({
               {t('adminReject')}
             </AdminButton>
             <AdminButton onClick={() => onApprove(data)}>
-              {t('adminApproveAndIssue')}
+              {t('adminApproveEdit')}
             </AdminButton>
           </footer>
         )}
-      </StyledRegistrationDetail>
+      </StyledEditRequestDetail>
     </Drawer>
   );
 };
 
-export default RegistrationDetailDrawer;
+export default EditRequestDrawer;

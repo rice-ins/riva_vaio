@@ -14,8 +14,7 @@ const state = (done, attention) => {
 // Danh sách "việc cần làm" theo đúng thứ tự nghiệp vụ, suy ra từ thống kê và
 // cấu hình. ATTENTION = đang chặn bước sau hoặc có người đang chờ.
 const buildChecklist = (stats, settings) => {
-  const registrations = stats.registrations || {};
-  const pending = registrations.pending || 0;
+  const { pending = 0 } = stats.editRequests || {};
   const hasCandidates = stats.candidates > 0;
   const hasQualified = stats.round2Qualified > 0;
   const hasPrefix = !!settings.sbdPrefix;
@@ -32,6 +31,12 @@ const buildChecklist = (stats, settings) => {
       key: 'candidates',
       state: state(hasCandidates, true),
       to: ROUTE.ADMIN_CANDIDATES,
+    },
+    {
+      // Đưa thí sinh vào vòng 2 là cấp SBD ngay, nên phải có mã trước.
+      key: 'prefix',
+      state: state(hasPrefix, hasCandidates),
+      to: ROUTE.ADMIN_SETTINGS,
     },
     {
       key: 'round2',
@@ -53,16 +58,8 @@ const buildChecklist = (stats, settings) => {
       to: ROUTE.ADMIN_SETTINGS,
     },
     {
-      key: 'prefix',
-      state: state(hasPrefix, pending > 0 || settings.registrationOpen),
-      to: ROUTE.ADMIN_SETTINGS,
-    },
-    {
       key: 'publish',
-      state: state(
-        settings.lookupOpen && settings.round1ResultPublished,
-        settings.registrationOpen && !settings.round1ResultPublished,
-      ),
+      state: state(settings.lookupOpen && settings.round1ResultPublished),
       to: ROUTE.ADMIN_SETTINGS,
     },
     {
@@ -76,14 +73,9 @@ const buildChecklist = (stats, settings) => {
       to: ROUTE.ADMIN_SETTINGS,
     },
     {
-      key: 'registrationOpen',
-      state: state(settings.registrationOpen),
-      to: ROUTE.ADMIN_SETTINGS,
-    },
-    {
       key: 'pending',
       state: state(pending === 0, true),
-      to: `${ROUTE.ADMIN_REGISTRATIONS}?status=pending`,
+      to: `${ROUTE.ADMIN_EDIT_REQUESTS}?status=pending`,
     },
   ].map((item) => ({ ...item, values }));
 };

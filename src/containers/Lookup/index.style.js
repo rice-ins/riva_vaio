@@ -259,23 +259,142 @@ export const StyledLookup = styled('div')`
     color: ${COLOR.link};
   }
 
-  .result-row-cta {
-    border-color: ${COLOR.primary};
-    background-color: ${TRANSPARENT_COLOR.primary};
+  .result-sbd2 {
+    margin-top: 16px;
   }
 
-  .result-row-cta .result-row-icon {
-    color: ${COLOR.text};
+  /* ---------- Yêu cầu chỉnh sửa thông tin ---------- */
+
+  .edit-request {
+    margin-top: 20px;
   }
 
-  .result-row-cta .result-row-text {
-    color: ${COLOR.text};
+  .edit-prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
   }
 
-  .result-approved-text {
-    margin: 0 0 14px;
+  .edit-prompt-text {
+    margin: 0;
     font-size: 15px;
     line-height: 1.6;
+    color: ${COLOR.textSecondary};
+  }
+
+  .edit-form {
+    padding-top: 20px;
+    border-top: 1px solid ${COLOR.border};
+  }
+
+  .edit-heading {
+    ${PUBLIC_HEADING}
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  .edit-heading:focus {
+    outline: none;
+  }
+
+  .edit-text {
+    max-width: 64ch;
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: ${COLOR.textSecondary};
+  }
+
+  .edit-notice {
+    margin-top: 18px;
+  }
+
+  .edit-fieldset {
+    min-width: 0;
+    margin: 20px 0 0;
+    padding: 0;
+    border: none;
+  }
+
+  .edit-legend {
+    width: 100%;
+    margin-bottom: 18px;
+    padding: 0 0 8px;
+    border-bottom: 1px solid ${COLOR.border};
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: ${COLOR.textSecondary};
+  }
+
+  .edit-fieldset-text {
+    margin: -4px 0 20px;
+    padding: 12px 14px;
+    border-radius: ${BORDER_RADIUS};
+    background-color: ${TRANSPARENT_COLOR.secondary};
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .edit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px 20px;
+  }
+
+  .edit-field {
+    min-width: 0;
+  }
+
+  .edit-field .MuiInputBase-root {
+    border-radius: ${BORDER_RADIUS};
+    font-size: 16px;
+  }
+
+  .edit-field .MuiInputBase-input {
+    height: 24px;
+    padding: 15px 14px;
+  }
+
+  .edit-field .MuiInputLabel-root {
+    font-size: 16px;
+    font-weight: 700;
+    color: ${COLOR.text};
+  }
+
+  .edit-field .MuiInputLabel-root.Mui-focused {
+    color: ${COLOR.link};
+  }
+
+  .edit-field .MuiInputLabel-root.Mui-error,
+  .edit-field .MuiFormHelperText-root.Mui-error {
+    color: ${COLOR.error};
+  }
+
+  .edit-field .MuiOutlinedInput-notchedOutline {
+    border-color: ${COLOR.light};
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .edit-field .MuiFormHelperText-root {
+    margin: 6px 2px 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: ${COLOR.textSecondary};
+  }
+
+  .edit-field .MuiFormHelperText-root.Mui-error {
+    font-weight: 600;
+  }
+
+  .edit-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+    margin-top: 24px;
   }
 
   @media (min-width: ${BREAKPOINTS.SM}px) {
@@ -302,6 +421,30 @@ export const StyledLookup = styled('div')`
 
     .result-row {
       padding: 20px;
+    }
+
+    .edit-prompt {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .edit-prompt .MuiButton-root {
+      flex-shrink: 0;
+    }
+
+    .edit-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .edit-field-wide {
+      grid-column: 1 / -1;
+    }
+
+    .edit-actions {
+      flex-direction: row;
+      justify-content: flex-end;
     }
   }
 `;

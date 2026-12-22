@@ -40,7 +40,7 @@ Import tuyệt đối qua alias `@src/...`. Alias khai báo ở 3 nơi: `config-
 
 Người dùng chủ yếu là guest, không đăng nhập. Chỉ admin có tài khoản.
 
-- Trang công khai (`isPrivate: false`): trang chủ, sổ tay, tra cứu, đăng ký vòng 2, `/admin/login`, 404. Route có `layout: true` render trong `containers/PublicLayout` (header + footer chung); `nav: true` để hiện trên menu header. `/admin/login` render toàn trang.
+- Trang công khai (`isPrivate: false`): trang chủ, sổ tay, tra cứu (kèm SBD vòng 2 và yêu cầu chỉnh sửa thông tin), `/admin/login`, 404. Route có `layout: true` render trong `containers/PublicLayout` (header + footer chung); `nav: true` để hiện trên menu header. `/admin/login` render toàn trang.
 - API: hợp đồng với backend nằm ở `../vaio-api/docs/API.md`. Guest gọi qua `apis.guest`, admin qua `apis.admin`.
 - Captcha (Cloudflare Turnstile): nằm sẵn trong `new-components/PublicSbdForm`, bật / tắt và site key lấy từ `GET /public/config` (không có biến môi trường ở FE). `onSubmit(sbd, captchaToken, { auto })`; token dùng một lần nên form tự xin token mới sau mỗi lần gửi. API công khai mới cần captcha thì nhận `captchaToken` từ form này.
 - Trang admin (`isPrivate: true`): path đặt dưới `/admin`, cần đăng nhập, render bên trong `containers/AdminLayout` (sidebar + nút đăng xuất). Chưa đăng nhập thì `PrivateRoute` chuyển về `/admin/login` kèm `state.from`; đăng nhập xong `PublicRoute` quay lại trang đó (mặc định `/admin`).
