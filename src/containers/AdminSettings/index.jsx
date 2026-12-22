@@ -21,13 +21,12 @@ import { StyledAdminSettings } from './index.style';
 
 const PREFIX_PATTERN = /^[A-Z0-9]{1,6}$/;
 const PREFIX_MAX_LENGTH = 6;
-// Chỉ để minh họa định dạng; 6 chữ số thật do server sinh khi duyệt.
+// Chỉ để minh họa định dạng; 6 chữ số thật do server sinh khi cấp SBD.
 const EXAMPLE_DIGITS = '483926';
 
 const SWITCHES = [
   'lookupOpen',
   'round1ResultPublished',
-  'registrationOpen',
   'certificateDownloadOpen',
 ];
 
@@ -131,15 +130,6 @@ const AdminSettings = () => {
 
   const handleHandbookChange = (next) =>
     setSettings({ ...settings, handbook: next.handbook || null });
-
-  const switchWarnings = (name) => {
-    if (name !== 'registrationOpen' || !form.registrationOpen) return [];
-    const warnings = [];
-    if (!form.round1ResultPublished)
-      warnings.push(t('adminWarnRegistrationNeedsResult'));
-    if (!form.sbdPrefix) warnings.push(t('adminWarnRegistrationNeedsPrefix'));
-    return warnings;
-  };
 
   if (!form) {
     return (
@@ -291,15 +281,6 @@ const AdminSettings = () => {
                       inputProps={{ 'aria-labelledby': labelId }}
                     />
                   </div>
-                  {switchWarnings(name).map((warning) => (
-                    <Alert
-                      key={warning}
-                      severity="warning"
-                      className="settings-switch-warning"
-                    >
-                      {warning}
-                    </Alert>
-                  ))}
                 </li>
               );
             })}

@@ -66,33 +66,23 @@ const updateCandidate = (id, data) =>
 const deleteCandidate = (id) =>
   api({ method: 'DELETE', url: `${RESOURCE.ADMIN_CANDIDATES}/${id}` });
 
-const getRegistrations = (params) =>
+const getEditRequests = (params) =>
   api({
     method: 'GET',
-    url: RESOURCE.ADMIN_REGISTRATIONS,
+    url: RESOURCE.ADMIN_EDIT_REQUESTS,
     params: cleanParams(params),
   });
 
-const exportRegistrations = (params) =>
-  api({
-    method: 'GET',
-    url: `${RESOURCE.ADMIN_REGISTRATIONS}/export`,
-    params: cleanParams(params),
-    responseType: 'blob',
-    timeout: UPLOAD_TIMEOUT,
-  });
-
-const approveRegistrations = (ids) =>
+const approveEditRequest = (id) =>
   api({
     method: 'POST',
-    url: `${RESOURCE.ADMIN_REGISTRATIONS}/approve`,
-    data: { ids },
+    url: `${RESOURCE.ADMIN_EDIT_REQUESTS}/${id}/approve`,
   });
 
-const rejectRegistration = (id, reason) =>
+const rejectEditRequest = (id, reason) =>
   api({
     method: 'POST',
-    url: `${RESOURCE.ADMIN_REGISTRATIONS}/${id}/reject`,
+    url: `${RESOURCE.ADMIN_EDIT_REQUESTS}/${id}/reject`,
     data: { reason },
   });
 
@@ -141,10 +131,9 @@ export {
   exportCandidates,
   updateCandidate,
   deleteCandidate,
-  getRegistrations,
-  exportRegistrations,
-  approveRegistrations,
-  rejectRegistration,
+  getEditRequests,
+  approveEditRequest,
+  rejectEditRequest,
   uploadCertificates,
   downloadCertificate,
   deleteCertificate,

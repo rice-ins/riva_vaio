@@ -223,23 +223,6 @@ export const StyledAdminImportDialog = styled(StyledAdminDialog)`
     color: ${COLOR.textSecondary};
   }
 
-  .import-kept {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    max-height: 120px;
-    margin-top: 8px;
-    overflow-y: auto;
-  }
-
-  .import-kept span {
-    padding: 2px 8px;
-    border-radius: 6px;
-    background-color: ${COLOR.backgroundDefault};
-    font-size: 12px;
-    font-weight: 600;
-  }
-
   .import-done {
     display: flex;
     align-items: center;

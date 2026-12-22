@@ -1,26 +1,16 @@
 import { alpha, styled } from '@mui/material/styles';
-import { COLOR, TRANSPARENT_COLOR } from '@src/styles/color';
+import { COLOR } from '@src/styles/color';
 import { BUTTON_RADIUS } from '@src/styles/config';
-import { StyledAdminDialog } from '@src/new-components/AdminConfirmDialog/index.style';
 
-export const StyledAdminRegistrations = styled('div')`
-  .registrations-alert {
-    margin-bottom: 16px;
-  }
-
-  .registrations-link {
-    font-weight: 700;
-    color: ${COLOR.link};
-  }
-
-  .registrations-tabs {
+export const StyledAdminEditRequests = styled('div')`
+  .requests-tabs {
     min-height: 44px;
     margin-top: -12px;
     padding: 0 8px;
     border-bottom: 1px solid ${COLOR.border};
   }
 
-  .registrations-tabs .MuiTab-root {
+  .requests-tabs .MuiTab-root {
     min-height: 44px;
     padding: 10px 14px;
     font-family: inherit;
@@ -30,17 +20,17 @@ export const StyledAdminRegistrations = styled('div')`
     color: ${COLOR.textSecondary};
   }
 
-  .registrations-tabs .Mui-selected {
+  .requests-tabs .Mui-selected {
     color: ${COLOR.text};
   }
 
-  .registrations-tab {
+  .requests-tab {
     display: inline-flex;
     align-items: center;
     gap: 8px;
   }
 
-  .registrations-tab-count {
+  .requests-tab-count {
     min-width: 22px;
     padding: 0 7px;
     box-sizing: border-box;
@@ -53,11 +43,11 @@ export const StyledAdminRegistrations = styled('div')`
     color: ${COLOR.text};
   }
 
-  .Mui-selected .registrations-tab-count {
+  .Mui-selected .requests-tab-count {
     background-color: ${COLOR.primary};
   }
 
-  .registrations-toolbar {
+  .requests-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -66,36 +56,14 @@ export const StyledAdminRegistrations = styled('div')`
     padding: 16px 20px 12px;
   }
 
-  .registrations-search {
+  .requests-search {
     flex: 1 1 260px;
     max-width: 380px;
-  }
-
-  .registrations-bulk {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .registrations-bulk-text {
-    font-size: 13px;
-    color: ${COLOR.textSecondary};
   }
 
   .cell-strong {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-  }
-
-  .cell-muted {
-    color: ${COLOR.textSecondary};
-  }
-
-  .cell-name {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
   }
 
   .cell-actions {
@@ -105,7 +73,7 @@ export const StyledAdminRegistrations = styled('div')`
   }
 `;
 
-export const StyledRegistrationDetail = styled('div')`
+export const StyledEditRequestDetail = styled('div')`
   display: flex;
   flex-direction: column;
   width: min(640px, 100vw);
@@ -171,12 +139,6 @@ export const StyledRegistrationDetail = styled('div')`
     font-weight: 600;
     color: ${COLOR.text};
     overflow-wrap: anywhere;
-  }
-
-  .detail-facts .detail-sbd2 {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
   }
 
   .detail-alert {
@@ -281,53 +243,5 @@ export const StyledRegistrationDetail = styled('div')`
     padding: 12px 24px;
     border-top: 1px solid ${COLOR.border};
     background-color: ${COLOR.white};
-  }
-`;
-
-export const StyledApproveResultDialog = styled(StyledAdminDialog)`
-  .result-heading {
-    margin: 16px 0 8px;
-    font-size: 14px;
-    font-weight: 700;
-    color: ${COLOR.text};
-  }
-
-  .result-table {
-    max-height: 260px;
-    overflow: auto;
-    border: 1px solid ${COLOR.border};
-    border-radius: 8px;
-  }
-
-  .result-table table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-
-  .result-table th,
-  .result-table td {
-    padding: 8px 12px;
-    border-bottom: 1px solid ${COLOR.border};
-    text-align: left;
-    white-space: nowrap;
-  }
-
-  .result-table thead th {
-    position: sticky;
-    top: 0;
-    background-color: ${COLOR.background};
-    font-weight: 700;
-    color: ${COLOR.textSecondary};
-  }
-
-  .result-table .result-sbd2 {
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    background-color: ${TRANSPARENT_COLOR.success};
-  }
-
-  .result-table .result-reason {
-    white-space: normal;
   }
 `;

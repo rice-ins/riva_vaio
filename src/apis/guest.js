@@ -20,19 +20,11 @@ const lookup = async (sbd, captchaToken) => {
   return response;
 };
 
-const checkRegistration = async (sbd, captchaToken) => {
+// data: { sbd, ...chỉ các trường muốn sửa } (dob dạng YYYY-MM-DD).
+const submitEditRequest = async (data) => {
   const response = await api({
     method: 'POST',
-    url: `${RESOURCE.PUBLIC_REGISTRATIONS}/check`,
-    data: { sbd, captchaToken: captchaToken || undefined },
-  });
-  return response;
-};
-
-const submitRegistration = async (data) => {
-  const response = await api({
-    method: 'POST',
-    url: RESOURCE.PUBLIC_REGISTRATIONS,
+    url: RESOURCE.PUBLIC_EDIT_REQUESTS,
     data,
   });
   return response;
@@ -50,10 +42,4 @@ const downloadCertificate = async (sbd) => {
   return response;
 };
 
-export {
-  getConfig,
-  lookup,
-  checkRegistration,
-  submitRegistration,
-  downloadCertificate,
-};
+export { getConfig, lookup, submitEditRequest, downloadCertificate };

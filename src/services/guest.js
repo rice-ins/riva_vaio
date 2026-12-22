@@ -1,12 +1,13 @@
-// Nghiệp vụ phía guest: chuẩn hóa SBD, đọc lỗi API, validate form đăng ký.
+// Nghiệp vụ phía guest: chuẩn hóa SBD, đọc lỗi API, validate form yêu cầu
+// chỉnh sửa thông tin.
 // Hợp đồng: vaio-api/docs/API.md.
 import { API_URL } from '@src/configs';
 import { RESOURCE } from '@src/constants';
-import { displayDateToIso, todayIso } from '@src/utils/date';
+import { displayDateToIso, isoToDisplayDate, todayIso } from '@src/utils/date';
 
 const API_BASE = `${API_URL || ''}/api/v1`;
 
-export const REGISTRATION_STATUS = {
+export const EDIT_REQUEST_STATUS = {
   PENDING: 'pending',
   APPROVED: 'approved',
   REJECTED: 'rejected',
@@ -19,10 +20,8 @@ export const GUEST_ERROR = {
   LOOKUP_CLOSED: 'LOOKUP_CLOSED',
   CANDIDATE_NOT_FOUND: 'CANDIDATE_NOT_FOUND',
   VALIDATION_ERROR: 'VALIDATION_ERROR',
-  REGISTRATION_CLOSED: 'REGISTRATION_CLOSED',
-  NOT_QUALIFIED: 'NOT_QUALIFIED',
-  ALREADY_PENDING: 'ALREADY_PENDING',
-  ALREADY_APPROVED: 'ALREADY_APPROVED',
+  NO_CHANGES: 'NO_CHANGES',
+  EDIT_REQUEST_PENDING: 'EDIT_REQUEST_PENDING',
   CERTIFICATE_CLOSED: 'CERTIFICATE_CLOSED',
   CERTIFICATE_NOT_FOUND: 'CERTIFICATE_NOT_FOUND',
   CAPTCHA_REQUIRED: 'CAPTCHA_REQUIRED',
@@ -30,8 +29,8 @@ export const GUEST_ERROR = {
   CAPTCHA_UNAVAILABLE: 'CAPTCHA_UNAVAILABLE',
 };
 
-// Các trường thí sinh sửa được khi đăng ký, theo thứ tự hiển thị.
-export const REGISTRATION_FIELDS = [
+// Các trường thí sinh yêu cầu sửa được, theo thứ tự hiển thị.
+export const EDIT_FIELDS = [
   'fullName',
   'dob',
   'grade',
@@ -42,17 +41,8 @@ export const REGISTRATION_FIELDS = [
   'email',
 ];
 
-const REQUIRED_FIELDS = [
-  'fullName',
-  'dob',
-  'grade',
-  'school',
-  'province',
-  'parentName',
-];
-
-// Độ dài tối đa từng trường, khớp schema `registration` của vaio-api.
-export const REGISTRATION_MAX_LENGTH = {
+// Độ dài tối đa từng trường, khớp schema yêu cầu chỉnh sửa của vaio-api.
+export const EDIT_MAX_LENGTH = {
   fullName: 100,
   dob: 10,
   grade: 20,
@@ -103,55 +93,65 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const isContactField = (field) => field === 'phone' || field === 'email';
 
-// Trả về key i18n của lỗi, hoặc '' khi hợp lệ. Key regErrorTooLong cần tham
-// số { max: REGISTRATION_MAX_LENGTH[field] }.
-export const validateRegistrationField = (field, rawValue) => {
-  const value = (rawValue || '').trim();
-  if (REQUIRED_FIELDS.includes(field) && !value) return 'regErrorRequired';
+const trimValue = (value) => String(value || '').trim();
+
+// Hồ sơ từ API tra cứu → giá trị ban đầu của form (dob dạng dd/mm/yyyy).
+// phone / email để trống: API chỉ trả bản che, trống nghĩa là không đổi.
+export const buildEditValues = (candidate) => ({
+  fullName: candidate.fullName || '',
+  dob: isoToDisplayDate(candidate.dob),
+  grade: candidate.grade || '',
+  school: candidate.school || '',
+  province: candidate.province || '',
+  parentName: candidate.parentName || '',
+  phone: '',
+  email: '',
+});
+
+// Trả về key i18n của lỗi, hoặc '' khi hợp lệ. `original` là giá trị ban đầu:
+// ô vốn trống được để trống, ô đang có thì không được xóa trắng. Key
+// editErrorTooLong cần tham số { max: EDIT_MAX_LENGTH[field] }.
+export const validateEditField = (field, rawValue, original) => {
+  const value = trimValue(rawValue);
+  if (!value) return trimValue(original) ? 'editErrorRequired' : '';
   if (isContactField(field) && isMaskedValue(value)) return '';
-  if (value.length > (REGISTRATION_MAX_LENGTH[field] || 200))
-    return 'regErrorTooLong';
+  if (value.length > EDIT_MAX_LENGTH[field]) return 'editErrorTooLong';
   if (field === 'dob') {
     const iso = displayDateToIso(value);
-    if (!iso) return 'regErrorDobInvalid';
-    if (iso > todayIso()) return 'regErrorDobFuture';
+    if (!iso) return 'editErrorDobInvalid';
+    if (iso > todayIso()) return 'editErrorDobFuture';
   }
-  if (field === 'phone' && value && !PHONE_REGEX.test(normalizePhone(value)))
-    return 'regErrorPhone';
-  if (field === 'email' && value && !EMAIL_REGEX.test(value))
-    return 'regErrorEmail';
+  if (field === 'phone' && !PHONE_REGEX.test(normalizePhone(value)))
+    return 'editErrorPhone';
+  if (field === 'email' && !EMAIL_REGEX.test(value)) return 'editErrorEmail';
   return '';
 };
 
-export const validateRegistration = (values) =>
-  REGISTRATION_FIELDS.reduce((errors, field) => {
-    const message = validateRegistrationField(field, values[field]);
-    return message ? { ...errors, [field]: message } : errors;
+export const validateEdit = (values, originals) =>
+  EDIT_FIELDS.reduce((errors, field) => {
+    const key = validateEditField(field, values[field], originals[field]);
+    return key ? { ...errors, [field]: key } : errors;
   }, {});
 
-// phone / email do thí sinh nhập mới, '' khi giữ giá trị gốc (để trống hoặc
-// vẫn là bản che).
-export const getNewContactValue = (field, rawValue) => {
-  const value = (rawValue || '').trim();
+// phone / email do thí sinh nhập mới, '' khi không đổi (để trống hoặc vẫn là
+// bản che).
+const getNewContactValue = (field, rawValue) => {
+  const value = trimValue(rawValue);
   if (!value || isMaskedValue(value)) return '';
   return field === 'phone' ? normalizePhone(value) : value;
 };
 
-// Giá trị form (dob dạng dd/mm/yyyy) → body của POST /public/registrations.
-// phone / email trống thì không gửi: API giữ giá trị gốc của thí sinh.
-export const buildRegistrationPayload = (sbd, values) => {
-  const payload = {
-    sbd,
-    fullName: values.fullName.trim(),
-    dob: displayDateToIso(values.dob),
-    grade: values.grade.trim(),
-    school: values.school.trim(),
-    province: values.province.trim(),
-    parentName: values.parentName.trim(),
-  };
-  const phone = getNewContactValue('phone', values.phone);
-  const email = getNewContactValue('email', values.email);
-  if (phone) payload.phone = phone;
-  if (email) payload.email = email;
-  return payload;
-};
+// Các trường đã sửa so với hồ sơ, đúng dạng body của POST
+// /public/edit-requests. Object rỗng nghĩa là chưa sửa gì.
+export const getEditChanges = (values, originals) =>
+  EDIT_FIELDS.reduce((changes, field) => {
+    if (isContactField(field)) {
+      const next = getNewContactValue(field, values[field]);
+      return next ? { ...changes, [field]: next } : changes;
+    }
+    const toApi = field === 'dob' ? displayDateToIso : trimValue;
+    const next = toApi(values[field]);
+    return next === toApi(originals[field])
+      ? changes
+      : { ...changes, [field]: next };
+  }, {});

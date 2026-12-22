@@ -17,7 +17,6 @@ const Round2ImportDialog = ({ open, onClose, onImported }) => {
 
   const getSummary = (result) => {
     const errorCount = (result.errors || []).length;
-    const kept = (result.keptBecauseRegistered || []).length;
     // `matched` gồm cả thí sinh đã được vào vòng 2 từ trước.
     const newlyQualified = Math.max(
       0,
@@ -42,7 +41,6 @@ const Round2ImportDialog = ({ open, onClose, onImported }) => {
               value: result.toUnqualify,
               tone: result.toUnqualify ? 'warning' : 'neutral',
             },
-            { label: t('adminImportKept'), value: kept },
           ]
         : []),
       {
@@ -53,30 +51,12 @@ const Round2ImportDialog = ({ open, onClose, onImported }) => {
     ];
   };
 
-  const renderExtra = (result) => {
-    const kept = result.keptBecauseRegistered || [];
-    return (
-      <>
-        {replace && result.toUnqualify > 0 && (
-          <Alert severity="warning" className="import-alert">
-            {t('adminImportUnqualifyWarning', { total: result.toUnqualify })}
-          </Alert>
-        )}
-        {kept.length > 0 && (
-          <>
-            <p className="import-note">
-              {t('adminImportKeptNote', { total: kept.length })}
-            </p>
-            <div className="import-kept">
-              {kept.map((sbd) => (
-                <span key={sbd}>{sbd}</span>
-              ))}
-            </div>
-          </>
-        )}
-      </>
-    );
-  };
+  const renderExtra = (result) =>
+    replace && result.toUnqualify > 0 ? (
+      <Alert severity="warning" className="import-alert">
+        {t('adminImportUnqualifyWarning', { total: result.toUnqualify })}
+      </Alert>
+    ) : null;
 
   return (
     <AdminImportDialog
@@ -99,6 +79,7 @@ const Round2ImportDialog = ({ open, onClose, onImported }) => {
             <span className="import-header-required">SBD</span>
           </div>
           <ul>
+            <li>{t('adminImportRound2RuleSbd2')}</li>
             <li>{t('adminImportRound2Rule1')}</li>
             <li>{t('adminImportRound2Rule2')}</li>
           </ul>

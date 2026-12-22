@@ -99,6 +99,12 @@ const Lookup = () => {
     runLookup(sbd, captchaToken);
   };
 
+  const handleEditRequested = (editRequest) =>
+    setState((current) => ({
+      ...current,
+      data: { ...current.data, editRequest },
+    }));
+
   const { status, error, data, sbd } = state;
   const notFound =
     status === STATUS.ERROR && error.kind === GUEST_ERROR.CANDIDATE_NOT_FOUND;
@@ -177,7 +183,11 @@ const Lookup = () => {
           )}
 
           {status === STATUS.SUCCESS && (
-            <LookupResult data={data} headingRef={resultRef} />
+            <LookupResult
+              data={data}
+              headingRef={resultRef}
+              onEditRequested={handleEditRequested}
+            />
           )}
         </div>
       </div>

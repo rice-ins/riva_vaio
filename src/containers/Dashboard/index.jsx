@@ -55,7 +55,7 @@ const Dashboard = () => {
     load();
   }, [load]);
 
-  const registrations = (stats && stats.registrations) || {};
+  const editRequests = (stats && stats.editRequests) || {};
   const tiles = [
     {
       key: 'candidates',
@@ -78,21 +78,21 @@ const Dashboard = () => {
     {
       key: 'pending',
       label: t('adminStatPending'),
-      value: registrations.pending,
-      to: `${ROUTE.ADMIN_REGISTRATIONS}?status=pending`,
-      highlight: registrations.pending > 0,
+      value: editRequests.pending,
+      to: `${ROUTE.ADMIN_EDIT_REQUESTS}?status=pending`,
+      highlight: editRequests.pending > 0,
     },
     {
       key: 'approved',
       label: t('adminStatApproved'),
-      value: registrations.approved,
-      to: `${ROUTE.ADMIN_REGISTRATIONS}?status=approved`,
+      value: editRequests.approved,
+      to: `${ROUTE.ADMIN_EDIT_REQUESTS}?status=approved`,
     },
     {
       key: 'rejected',
       label: t('adminStatRejected'),
-      value: registrations.rejected,
-      to: `${ROUTE.ADMIN_REGISTRATIONS}?status=rejected`,
+      value: editRequests.rejected,
+      to: `${ROUTE.ADMIN_EDIT_REQUESTS}?status=rejected`,
     },
   ];
 

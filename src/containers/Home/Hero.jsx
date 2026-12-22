@@ -127,9 +127,6 @@ const Hero = () => {
             >
               {t('homeCtaLookup')}
             </Button>
-            <Button component={Link} to={ROUTE.REGISTRATION} variant="outlined">
-              {t('homeCtaRegister')}
-            </Button>
             <Link className="hero-text-link" to={ROUTE.HANDBOOK}>
               {t('homeCtaHandbook')}
             </Link>

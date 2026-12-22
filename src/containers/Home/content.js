@@ -2,7 +2,7 @@
 // VAIO 2027 của Ban Tổ chức; phần chữ là key i18n.
 import {
   SearchRounded,
-  HowToRegOutlined,
+  DriveFileRenameOutlineRounded,
   MenuBookOutlined,
 } from '@mui/icons-material';
 import ROUTE from '@src/constants/route';
@@ -23,12 +23,12 @@ export const GUIDE = [
     to: ROUTE.LOOKUP,
   },
   {
-    key: 'registration',
-    icon: HowToRegOutlined,
-    title: 'homeGuideRegisterTitle',
-    description: 'homeGuideRegisterDesc',
-    cta: 'homeGuideRegisterCta',
-    to: ROUTE.REGISTRATION,
+    key: 'editRequest',
+    icon: DriveFileRenameOutlineRounded,
+    title: 'homeGuideEditTitle',
+    description: 'homeGuideEditDesc',
+    cta: 'homeGuideEditCta',
+    to: ROUTE.LOOKUP,
   },
   {
     key: 'handbook',
