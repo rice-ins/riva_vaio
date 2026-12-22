@@ -122,6 +122,12 @@ export const StyledAdminCertificates = styled('div')`
     white-space: nowrap;
   }
 
+  .cell-stale {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
   .cell-strong {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -151,10 +157,6 @@ export const StyledCertificateTemplatePicker = styled('div')`
 `;
 
 export const StyledCertificateRegenerateDialog = styled(StyledAdminDialog)`
-  .regen-edited {
-    margin: 0 0 12px;
-  }
-
   .regen-text {
     margin: 0 0 16px;
   }

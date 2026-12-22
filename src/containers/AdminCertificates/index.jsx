@@ -22,6 +22,7 @@ import AdminCard from '@src/new-components/AdminCard';
 import AdminConfirmDialog from '@src/new-components/AdminConfirmDialog';
 import AdminDataTable from '@src/new-components/AdminDataTable';
 import AdminPageHeader from '@src/new-components/AdminPageHeader';
+import AdminStatusChip from '@src/new-components/AdminStatusChip';
 import useAdminList from '@src/hooks/useAdminList';
 import useAdminNotify from '@src/hooks/useAdminNotify';
 import useDebounce from '@src/hooks/useDebounce';
@@ -31,6 +32,23 @@ import CertificateGenerate from './CertificateGenerate';
 import CertificateRegenerateDialog from './CertificateRegenerateDialog';
 import { StyledAdminCertificates } from './index.style';
 
+// Các danh sách xem được; value cũng là đuôi key i18n adminFilterCertificate_*.
+const VIEW = { HAS: 'true', MISSING: 'false', STALE: 'stale' };
+
+const VIEW_PARAMS = {
+  [VIEW.HAS]: { hasCertificate: 'true' },
+  [VIEW.MISSING]: { hasCertificate: 'false' },
+  [VIEW.STALE]: { certificateStale: 'true' },
+};
+
+// Bảng điều khiển mở thẳng danh sách: ?hasCertificate=false (chưa có file),
+// ?certificateStale=true (cần tạo lại).
+const readView = (search) => {
+  const query = new URLSearchParams(search);
+  if (query.get('certificateStale') === 'true') return VIEW.STALE;
+  return query.get('hasCertificate') === 'false' ? VIEW.MISSING : VIEW.HAS;
+};
+
 const dash = (value) => value || '—';
 
 const AdminCertificates = () => {
@@ -39,12 +57,8 @@ const AdminCertificates = () => {
   const { getErrorText, notifyError, notify } = useAdminNotify();
   const mountedRef = useRef(true);
 
-  // ?hasCertificate=false (từ bảng điều khiển) mở thẳng danh sách chưa có file.
-  const [hasCertificate, setHasCertificate] = useState(() =>
-    new URLSearchParams(location.search).get('hasCertificate') === 'false'
-      ? 'false'
-      : 'true',
-  );
+  const [initialView] = useState(() => readView(location.search));
+  const [view, setView] = useState(initialView);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(PAGINATION_LIMIT);
@@ -59,7 +73,7 @@ const AdminCertificates = () => {
   const debouncedSearch = useDebounce(search.trim());
   const { items, total, loading, error, reload } = useAdminList(
     apis.admin.getCandidates,
-    { hasCertificate, search: debouncedSearch, page, limit },
+    { ...VIEW_PARAMS[view], search: debouncedSearch, page, limit },
   );
 
   useEffect(
@@ -76,7 +90,7 @@ const AdminCertificates = () => {
 
   useEffect(() => {
     setPage(1);
-  }, [hasCertificate, debouncedSearch]);
+  }, [view, debouncedSearch]);
 
   useEffect(() => {
     if (!loading && !error && items.length === 0 && total > 0 && page > 1)
@@ -113,7 +127,7 @@ const AdminCertificates = () => {
     setDeleteBusy(false);
   };
 
-  const withFile = hasCertificate === 'true';
+  const withFile = view !== VIEW.MISSING;
 
   const baseColumns = [
     {
@@ -143,7 +157,18 @@ const AdminCertificates = () => {
           key: 'uploadedAt',
           label: t('adminColUploadedAt'),
           render: (row) =>
-            dash(row.certificate && formatDateTime(row.certificate.uploadedAt)),
+            row.certificateStale ? (
+              <span className="cell-stale">
+                {formatDateTime(row.certificate.uploadedAt)}
+                <AdminStatusChip tone="warning">
+                  {t('adminCertificateStale')}
+                </AdminStatusChip>
+              </span>
+            ) : (
+              dash(
+                row.certificate && formatDateTime(row.certificate.uploadedAt),
+              )
+            ),
         },
         {
           key: 'actions',
@@ -211,11 +236,9 @@ const AdminCertificates = () => {
         },
       ];
 
-  let emptyTitle = t('adminNoMatch');
-  if (!debouncedSearch)
-    emptyTitle = withFile
-      ? t('adminCertificatesEmptyHas')
-      : t('adminCertificatesEmptyMissing');
+  const emptyTitle = debouncedSearch
+    ? t('adminNoMatch')
+    : t(`adminCertificatesEmpty_${view}`);
 
   return (
     <StyledAdminCertificates>
@@ -224,7 +247,11 @@ const AdminCertificates = () => {
         description={t('adminCertificatesDescription')}
       />
 
-      <CertificateGenerate refreshKey={changeKey} onGenerated={handleChanged} />
+      <CertificateGenerate
+        initialScope={initialView === VIEW.STALE ? VIEW.STALE : undefined}
+        refreshKey={changeKey}
+        onGenerated={handleChanged}
+      />
 
       <AdminCard
         title={t('adminCertificatesListTitle')}
@@ -236,16 +263,15 @@ const AdminCertificates = () => {
           <ToggleButtonGroup
             exclusive
             size="small"
-            value={hasCertificate}
-            onChange={(event, value) => value && setHasCertificate(value)}
+            value={view}
+            onChange={(event, value) => value && setView(value)}
             aria-label={t('adminColCertificate')}
           >
-            <ToggleButton value="true">
-              {t('adminFilterCertificate_true')}
-            </ToggleButton>
-            <ToggleButton value="false">
-              {t('adminFilterCertificate_false')}
-            </ToggleButton>
+            {Object.values(VIEW).map((value) => (
+              <ToggleButton key={value} value={value}>
+                {t(`adminFilterCertificate_${value}`)}
+              </ToggleButton>
+            ))}
           </ToggleButtonGroup>
           <TextField
             size="small"

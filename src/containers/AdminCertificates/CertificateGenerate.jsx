@@ -25,13 +25,23 @@ import { generateCertificate } from '@src/services/certificateGenerate';
 import { saveBlob } from '@src/utils/adminFile';
 import CertificateTemplatePicker from './CertificateTemplatePicker';
 
-const SCOPE = { MISSING: 'missing', ALL: 'all' };
+const SCOPE = { MISSING: 'missing', STALE: 'stale', ALL: 'all' };
+
+const SCOPE_PARAMS = {
+  [SCOPE.MISSING]: { hasCertificate: 'false' },
+  [SCOPE.STALE]: { certificateStale: 'true' },
+  [SCOPE.ALL]: {},
+};
+
+const CONFIRM_TEXT = {
+  [SCOPE.MISSING]: 'adminCertGenConfirmMissing',
+  [SCOPE.STALE]: 'adminCertGenConfirmStale',
+  [SCOPE.ALL]: 'adminCertGenConfirmAll',
+};
+
 const PAGE_SIZE = 100;
 // Tạo xong bao nhiêu file thì gửi một lần (mỗi file khoảng 1.5 MB).
 const UPLOAD_CHUNK = 20;
-
-const scopeParams = (scope) =>
-  scope === SCOPE.MISSING ? { hasCertificate: 'false' } : {};
 
 // Lấy toàn bộ danh sách thí sinh trong phạm vi trước khi bắt đầu, để danh
 // sách không đổi giữa chừng khi file được tải lên (thí sinh "chưa có" sẽ
@@ -42,7 +52,7 @@ const fetchAllCandidates = async (scope) => {
   for (;;) {
     // eslint-disable-next-line no-await-in-loop
     const { result } = await apis.admin.getCandidates({
-      ...scopeParams(scope),
+      ...SCOPE_PARAMS[scope],
       page,
       limit: PAGE_SIZE,
     });
@@ -57,7 +67,7 @@ const fetchAllCandidates = async (scope) => {
 // Tạo giấy chứng nhận thành tích xuất sắc từ phôi admin chọn trên máy, rồi tải lên như upload
 // tay. Chạy trong trình duyệt: tạo từng file, gửi theo nhóm 20 file; lỗi thì
 // dừng và báo còn bao nhiêu thí sinh chưa xong để bấm chạy lại.
-const CertificateGenerate = ({ refreshKey, onGenerated }) => {
+const CertificateGenerate = ({ initialScope, refreshKey, onGenerated }) => {
   const { t } = useTranslation();
   const { getErrorText } = useAdminNotify();
   const mountedRef = useRef(true);
@@ -65,8 +75,8 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
 
   // Phôi chỉ giữ trong bộ nhớ của tab này, không gửi lên server.
   const [template] = useCertificateTemplate();
-  const [scope, setScope] = useState(SCOPE.MISSING);
-  const [counts, setCounts] = useState({ missing: null, all: null });
+  const [scope, setScope] = useState(initialScope || SCOPE.MISSING);
+  const [counts, setCounts] = useState({});
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(null); // { done, total }
@@ -85,21 +95,28 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
 
   const loadCounts = useCallback(async () => {
     try {
-      const [missing, all] = await Promise.all([
-        apis.admin.getCandidates({
-          hasCertificate: 'false',
-          page: 1,
-          limit: 1,
-        }),
-        apis.admin.getCandidates({ page: 1, limit: 1 }),
-      ]);
+      const scopes = Object.values(SCOPE);
+      const responses = await Promise.all(
+        scopes.map((item) =>
+          apis.admin.getCandidates({
+            ...SCOPE_PARAMS[item],
+            page: 1,
+            limit: 1,
+          }),
+        ),
+      );
       if (!mountedRef.current) return;
-      setCounts({
-        missing: (missing.result && missing.result.total) || 0,
-        all: (all.result && all.result.total) || 0,
-      });
+      setCounts(
+        scopes.reduce(
+          (acc, item, index) => ({
+            ...acc,
+            [item]: (responses[index].result || {}).total || 0,
+          }),
+          {},
+        ),
+      );
     } catch (requestError) {
-      if (mountedRef.current) setCounts({ missing: null, all: null });
+      if (mountedRef.current) setCounts({});
     }
   }, []);
 
@@ -126,7 +143,7 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
     [preview],
   );
 
-  const scopeCount = scope === SCOPE.MISSING ? counts.missing : counts.all;
+  const scopeCount = counts[scope];
 
   // Lỗi API (axios) đọc message của server; lỗi khi tạo PDF ở trình duyệt
   // (thiếu phôi, font) thì báo chung là không tạo được.
@@ -140,7 +157,7 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
     setError('');
     try {
       const { result: data } = await apis.admin.getCandidates({
-        ...scopeParams(scope),
+        ...SCOPE_PARAMS[scope],
         page: 1,
         limit: 1,
       });
@@ -188,7 +205,10 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
         if (cancelRef.current) break;
 
         // eslint-disable-next-line no-await-in-loop
-        const { result: data } = await apis.admin.uploadCertificates(files);
+        const { result: data } = await apis.admin.uploadCertificates(
+          files,
+          chunk,
+        );
         matched += ((data && data.matched) || []).length;
         unmatched.push(...((data && data.unmatched) || []));
         done += files.length;
@@ -238,16 +258,13 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
           onChange={(event, value) => value && setScope(value)}
           aria-label={t('adminCertGenScope')}
         >
-          <ToggleButton value={SCOPE.MISSING}>
-            {t('adminCertGenScope_missing', {
-              total: counts.missing === null ? '…' : counts.missing,
-            })}
-          </ToggleButton>
-          <ToggleButton value={SCOPE.ALL}>
-            {t('adminCertGenScope_all', {
-              total: counts.all === null ? '…' : counts.all,
-            })}
-          </ToggleButton>
+          {Object.values(SCOPE).map((item) => (
+            <ToggleButton key={item} value={item}>
+              {t(`adminCertGenScope_${item}`, {
+                total: item in counts ? counts[item] : '…',
+              })}
+            </ToggleButton>
+          ))}
         </ToggleButtonGroup>
 
         <div className="generate-actions">
@@ -357,14 +374,7 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
         onConfirm={handleRun}
         onClose={() => setConfirmOpen(false)}
       >
-        <p>
-          {t(
-            scope === SCOPE.ALL
-              ? 'adminCertGenConfirmAll'
-              : 'adminCertGenConfirmMissing',
-            { total: scopeCount || 0 },
-          )}
-        </p>
+        <p>{t(CONFIRM_TEXT[scope], { total: scopeCount || 0 })}</p>
         <p className="dialog-muted">{t('adminCertGenConfirmNote')}</p>
       </AdminConfirmDialog>
 

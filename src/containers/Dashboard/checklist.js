@@ -22,6 +22,7 @@ const buildChecklist = (stats, settings) => {
     candidates: stats.candidates || 0,
     qualified: stats.round2Qualified || 0,
     certificates: stats.certificates || 0,
+    stale: stats.certificatesStale || 0,
     pending,
     prefix: settings.sbdPrefix,
   };
@@ -51,6 +52,12 @@ const buildChecklist = (stats, settings) => {
         hasCandidates && stats.certificates >= stats.candidates
           ? ROUTE.ADMIN_CERTIFICATES
           : `${ROUTE.ADMIN_CERTIFICATES}?hasCertificate=false`,
+    },
+    {
+      // Thí sinh bị sửa thông tin sau khi tạo giấy: vẫn đang tải giấy cũ.
+      key: 'certificatesStale',
+      state: state(!stats.certificatesStale, true),
+      to: `${ROUTE.ADMIN_CERTIFICATES}?certificateStale=true`,
     },
     {
       key: 'handbook',
