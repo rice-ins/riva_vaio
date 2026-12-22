@@ -273,12 +273,12 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
         </span>
       </div>
       {templateError && (
-        <Alert severity="error" className="upload-alert">
+        <Alert severity="error" className="generate-alert">
           {templateError}
         </Alert>
       )}
       {template && (!template.sizeMatches || template.pageCount > 1) && (
-        <Alert severity="warning" className="upload-alert">
+        <Alert severity="warning" className="generate-alert">
           {t(
             template.sizeMatches
               ? 'adminCertGenTemplateMultiPage'
@@ -334,7 +334,7 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
       )}
 
       {running && progress && (
-        <div className="upload-progress">
+        <div className="generate-progress">
           <LinearProgress
             variant="determinate"
             color="secondary"
@@ -362,14 +362,14 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
         </div>
       )}
       {running && !progress && (
-        <div className="upload-progress">
+        <div className="generate-progress">
           <LinearProgress color="secondary" />
           <span>{t('adminCertGenPreparing')}</span>
         </div>
       )}
 
       {error && (
-        <Alert severity="error" className="upload-alert">
+        <Alert severity="error" className="generate-alert">
           {error}
           {result &&
             result.done < result.total &&
@@ -385,7 +385,7 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
           severity={
             result.unmatched.length || result.cancelled ? 'warning' : 'success'
           }
-          className="upload-alert"
+          className="generate-alert"
           onClose={() => setResult(null)}
         >
           {t(result.cancelled ? 'adminCertGenStopped' : 'adminCertGenDone', {
@@ -394,11 +394,11 @@ const CertificateGenerate = ({ refreshKey, onGenerated }) => {
             total: result.total,
           })}
           {result.unmatched.length > 0 && (
-            <ul className="upload-rejected">
+            <ul className="generate-rejected">
               {result.unmatched.slice(0, 20).map((item, index) => (
                 // eslint-disable-next-line react/no-array-index-key
                 <li key={`${item.fileName}-${index}`}>
-                  <span className="upload-file-name">{item.fileName}</span>
+                  <span className="generate-file-name">{item.fileName}</span>
                   {item.reason ? ` — ${item.reason}` : ''}
                 </li>
               ))}

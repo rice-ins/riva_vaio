@@ -27,7 +27,6 @@ import useDebounce from '@src/hooks/useDebounce';
 import { formatDateTime } from '@src/utils/adminDate';
 import { formatFileSize, saveBlobResponse } from '@src/utils/adminFile';
 import CertificateGenerate from './CertificateGenerate';
-import CertificateUpload from './CertificateUpload';
 import { StyledAdminCertificates } from './index.style';
 
 const dash = (value) => value || '—';
@@ -214,8 +213,6 @@ const AdminCertificates = () => {
       />
 
       <CertificateGenerate refreshKey={changeKey} onGenerated={handleChanged} />
-
-      <CertificateUpload onUploaded={handleChanged} />
 
       <AdminCard
         title={t('adminCertificatesListTitle')}
