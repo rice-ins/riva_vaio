@@ -39,4 +39,16 @@ export const StyledAdminLogin = styled('div')`
     font-size: 14px;
     color: ${COLOR.textSecondary};
   }
+
+  /* Lồng trong .admin-login-card để thắng màu sx của Button variant text. */
+  .admin-login-card .admin-login-back {
+    align-self: center;
+    margin-top: -8px;
+    color: ${COLOR.textSecondary};
+    font-weight: 600;
+  }
+
+  .admin-login-card .admin-login-back:hover {
+    color: ${COLOR.text};
+  }
 `;
