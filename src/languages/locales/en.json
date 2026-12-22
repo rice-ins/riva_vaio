@@ -415,5 +415,8 @@
   "registration": "Final registration",
   "serverError": "Something went wrong, please try again",
   "tooManyRequestsError": "Too many requests, please try again later",
-  "unauthorizedError": "Your session has expired"
+  "unauthorizedError": "Your session has expired",
+  "pubPatrons": "Patrons",
+  "pubOrganisers": "Organised by",
+  "pubPartnersLabel": "Patrons and organisers"
 }

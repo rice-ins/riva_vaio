@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import PartnerBar from './PartnerBar';
 import Header from './Header';
 import Footer from './Footer';
 import { StyledPublicLayout } from './index.style';
@@ -37,6 +38,7 @@ const PublicLayout = ({ children }) => {
       <a className="skip-link" href="#main-content" onClick={handleSkip}>
         {t('pubSkipToContent')}
       </a>
+      <PartnerBar />
       <Header />
       <main
         id="main-content"
