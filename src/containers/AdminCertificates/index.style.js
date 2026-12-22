@@ -1,5 +1,6 @@
 import { styled } from '@mui/material/styles';
 import { COLOR } from '@src/styles/color';
+import { StyledAdminDialog } from '@src/new-components/AdminConfirmDialog/index.style';
 
 export const StyledAdminCertificates = styled('div')`
   .certificates-list,
@@ -8,21 +9,9 @@ export const StyledAdminCertificates = styled('div')`
   }
 
   .generate-template {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
     margin-bottom: 16px;
     padding-bottom: 16px;
     border-bottom: 1px solid ${COLOR.border};
-  }
-
-  .generate-template-name {
-    min-width: 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: ${COLOR.text};
-    overflow-wrap: anywhere;
   }
 
   .generate-controls {
@@ -136,5 +125,59 @@ export const StyledAdminCertificates = styled('div')`
   .cell-strong {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+  }
+`;
+
+// Nút chọn phôi dùng ở cả khối Tạo chứng chỉ và hộp thoại Tạo lại giấy.
+export const StyledCertificateTemplatePicker = styled('div')`
+  .template-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  .template-name {
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: ${COLOR.text};
+    overflow-wrap: anywhere;
+  }
+
+  .template-alert {
+    margin-top: 12px;
+  }
+`;
+
+export const StyledCertificateRegenerateDialog = styled(StyledAdminDialog)`
+  .regen-edited {
+    margin: 0 0 12px;
+  }
+
+  .regen-text {
+    margin: 0 0 16px;
+  }
+
+  .regen-template {
+    margin-bottom: 12px;
+  }
+
+  .regen-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: ${COLOR.textSecondary};
+  }
+
+  .regen-preview {
+    display: block;
+    width: 100%;
+    height: 60vh;
+    margin-top: 12px;
+    border: 1px solid ${COLOR.border};
+    border-radius: 6px;
   }
 `;

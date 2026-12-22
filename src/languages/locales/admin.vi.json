@@ -360,5 +360,16 @@
   "adminCertGenTemplateNone": "Chưa chọn phôi",
   "adminCertGenTemplateInvalid": "Không đọc được file này. Hãy chọn file phôi PDF.",
   "adminCertGenTemplateSize": "Phôi này không phải khổ A4 ngang như phôi mẫu, chữ có thể bị lệch. Bấm Xem thử để kiểm tra trước khi tạo.",
-  "adminCertGenTemplateMultiPage": "Phôi có nhiều trang; hệ thống chỉ điền vào trang đầu. Bấm Xem thử để kiểm tra trước khi tạo."
+  "adminCertGenTemplateMultiPage": "Phôi có nhiều trang; hệ thống chỉ điền vào trang đầu. Bấm Xem thử để kiểm tra trước khi tạo.",
+  "adminCertRegen": "Tạo lại giấy",
+  "adminCertRegenAria": "Tạo lại giấy chứng nhận của {{sbd}}",
+  "adminCertRegenTitle": "Tạo lại giấy chứng nhận",
+  "adminCertRegenText": "Giấy mới của {{sbd}} – {{name}} được tạo theo thông tin hiện tại của thí sinh. Kiểm tra bản xem trước rồi bấm Lưu giấy mới để thay giấy cũ.",
+  "adminCertRegenEdited": "Bạn vừa sửa thông tin in trên giấy của thí sinh này. Giấy chứng nhận đang lưu vẫn theo thông tin cũ.",
+  "adminCertRegenPickTemplate": "Chọn phôi để tạo bản xem trước giấy mới.",
+  "adminCertRegenGenerating": "Đang tạo giấy mới…",
+  "adminCertRegenSave": "Lưu giấy mới",
+  "adminCertRegenLater": "Để sau",
+  "adminCertRegenSaved": "Đã lưu giấy chứng nhận mới của {{value}}",
+  "adminCertRegenUnmatched": "Máy chủ không ghép được file với thí sinh này. Tải lại trang rồi thử lại."
 }
