@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { TextField, Typography } from '@mui/material';
+import { ArrowBackRounded } from '@mui/icons-material';
 import Button from '@src/new-components/Button';
+import ROUTE from '@src/constants/route';
 import actions from '@src/redux/actions';
 import { StyledAdminLogin } from './index.style';
 
@@ -47,6 +50,16 @@ const AdminLogin = () => {
         />
         <Button type="submit" disabled={loggingIn} fullWidth>
           {t('login')}
+        </Button>
+        {/* Lối thoát cho người vào nhầm trang đăng nhập. */}
+        <Button
+          component={Link}
+          to={ROUTE.HOME}
+          variant="text"
+          startIcon={<ArrowBackRounded />}
+          className="admin-login-back"
+        >
+          {t('backToHome')}
         </Button>
       </form>
     </StyledAdminLogin>
