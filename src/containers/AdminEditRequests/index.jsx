@@ -11,7 +11,6 @@ import AdminConfirmDialog from '@src/new-components/AdminConfirmDialog';
 import AdminDataTable from '@src/new-components/AdminDataTable';
 import AdminPageHeader from '@src/new-components/AdminPageHeader';
 import AdminStatusChip from '@src/new-components/AdminStatusChip';
-import CertificateRegenerateDialog from '@src/containers/AdminCertificates/CertificateRegenerateDialog';
 import useAdminList from '@src/hooks/useAdminList';
 import useAdminNotify from '@src/hooks/useAdminNotify';
 import useDebounce from '@src/hooks/useDebounce';
@@ -22,9 +21,6 @@ import { COMPARE_FIELDS, STATUS, STATUS_TONE } from './helpers';
 import { StyledAdminEditRequests } from './index.style';
 
 const TABS = [STATUS.PENDING, STATUS.APPROVED, STATUS.REJECTED, 'all'];
-
-// Các thông tin in trên giấy chứng nhận: sửa thì giấy đã tạo phải tạo lại.
-const CERTIFICATE_FIELDS = ['fullName', 'grade', 'school'];
 
 const AdminEditRequests = () => {
   const { t } = useTranslation();
@@ -45,8 +41,6 @@ const AdminEditRequests = () => {
   const [approveBusy, setApproveBusy] = useState(false);
   const [approveError, setApproveError] = useState('');
   const [rejecting, setRejecting] = useState(null);
-  // Thí sinh vừa được sửa thông tin in trên giấy mà đã có giấy: nhắc tạo lại.
-  const [regenerating, setRegenerating] = useState(null);
 
   const debouncedSearch = useDebounce(search.trim());
 
@@ -99,15 +93,15 @@ const AdminEditRequests = () => {
     setApproveError('');
     try {
       const { result } = await apis.admin.approveEditRequest(approving.id);
-      const { candidate } = result;
-      const printedChanged = CERTIFICATE_FIELDS.some((name) =>
-        (approving.changedFields || []).includes(name),
+      notify(
+        'success',
+        result.candidate.certificateStale
+          ? 'adminApproveDoneStale'
+          : 'adminApproveDone',
+        approving.sbd,
       );
-      notify('success', 'adminApproveDone', approving.sbd);
       setApproving(null);
       refresh();
-      if (candidate && candidate.certificate && printedChanged)
-        setRegenerating(candidate);
     } catch (requestError) {
       setApproveError(getErrorText(requestError, 'adminApproveFailed'));
     }
@@ -326,13 +320,6 @@ const AdminEditRequests = () => {
         request={rejecting}
         onClose={() => setRejecting(null)}
         onRejected={handleRejected}
-      />
-
-      <CertificateRegenerateDialog
-        candidate={regenerating}
-        edited
-        onClose={() => setRegenerating(null)}
-        onSaved={() => setRegenerating(null)}
       />
     </StyledAdminEditRequests>
   );

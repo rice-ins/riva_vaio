@@ -30,7 +30,6 @@ import useDebounce from '@src/hooks/useDebounce';
 import { getApiError } from '@src/utils/apiError';
 import { formatDate } from '@src/utils/adminDate';
 import { saveBlobResponse } from '@src/utils/adminFile';
-import CertificateRegenerateDialog from '@src/containers/AdminCertificates/CertificateRegenerateDialog';
 import CandidateEditDialog from './CandidateEditDialog';
 import Round1ImportDialog from './Round1ImportDialog';
 import Round2ImportDialog from './Round2ImportDialog';
@@ -44,9 +43,6 @@ const readBooleanQuery = (query, name) => {
 };
 
 const dash = (value) => value || '—';
-
-// Các thông tin in trên giấy chứng nhận (và SBD là tên file).
-const CERTIFICATE_FIELDS = ['sbd', 'fullName', 'grade', 'school'];
 
 const AdminCandidates = () => {
   const { t } = useTranslation();
@@ -72,8 +68,6 @@ const AdminCandidates = () => {
 
   const [importing, setImporting] = useState(''); // '' | 'round1' | 'round2'
   const [editing, setEditing] = useState(null);
-  // Thí sinh vừa sửa thông tin in trên giấy mà đã có giấy: nhắc tạo lại.
-  const [regenerating, setRegenerating] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -160,14 +154,14 @@ const AdminCandidates = () => {
   };
 
   const handleSaved = (result) => {
-    const updated = { ...editing, ...(result || {}) };
-    const printedChanged = CERTIFICATE_FIELDS.some(
-      (name) => (editing[name] || '') !== (updated[name] || ''),
-    );
     setEditing(null);
-    notify('success', 'adminCandidateSaved');
+    notify(
+      'success',
+      result && result.certificateStale
+        ? 'adminCandidateSavedStale'
+        : 'adminCandidateSaved',
+    );
     reload();
-    if (editing.certificate && printedChanged) setRegenerating(updated);
   };
 
   const columns = [
@@ -233,12 +227,17 @@ const AdminCandidates = () => {
     {
       key: 'certificate',
       label: t('adminColCertificate'),
-      render: (row) =>
-        row.certificate ? (
-          <AdminStatusChip tone="info">{t('adminHasFile')}</AdminStatusChip>
+      render: (row) => {
+        if (!row.certificate)
+          return <span className="cell-muted">{t('adminNoFile')}</span>;
+        return row.certificateStale ? (
+          <AdminStatusChip tone="warning">
+            {t('adminCertificateStale')}
+          </AdminStatusChip>
         ) : (
-          <span className="cell-muted">{t('adminNoFile')}</span>
-        ),
+          <AdminStatusChip tone="info">{t('adminHasFile')}</AdminStatusChip>
+        );
+      },
     },
     {
       key: 'actions',
@@ -441,15 +440,6 @@ const AdminCandidates = () => {
         candidate={editing}
         onClose={() => setEditing(null)}
         onSaved={handleSaved}
-      />
-      <CertificateRegenerateDialog
-        candidate={regenerating}
-        edited
-        onClose={() => setRegenerating(null)}
-        onSaved={() => {
-          setRegenerating(null);
-          reload();
-        }}
       />
       <AdminConfirmDialog
         open={!!deleting}

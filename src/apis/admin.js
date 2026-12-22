@@ -86,14 +86,29 @@ const rejectEditRequest = (id, reason) =>
     data: { reason },
   });
 
-const uploadCertificates = (files, onUploadProgress) =>
-  api({
+// candidates: các thí sinh đúng như lúc tạo giấy. Server so với thông tin hiện
+// tại: ai bị sửa trong lúc tạo thì giấy vẫn được đánh dấu cần tạo lại.
+const uploadCertificates = (files, candidates) => {
+  const data = fileForm('files', files);
+  data.append(
+    'printed',
+    JSON.stringify(
+      candidates.reduce(
+        (acc, { sbd, fullName, grade, school }) => ({
+          ...acc,
+          [sbd]: { fullName, grade, school },
+        }),
+        {},
+      ),
+    ),
+  );
+  return api({
     method: 'POST',
     url: RESOURCE.ADMIN_CERTIFICATES,
-    data: fileForm('files', files),
+    data,
     timeout: UPLOAD_TIMEOUT,
-    onUploadProgress,
   });
+};
 
 const downloadCertificate = (candidateId) =>
   api({

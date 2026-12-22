@@ -18,14 +18,7 @@ import { StyledCertificateRegenerateDialog } from './index.style';
 // Tạo lại giấy chứng nhận cho một thí sinh theo thông tin hiện tại (sau khi
 // sửa họ tên, lớp, trường). Tạo bản xem trước, admin bấm Lưu thì file mới
 // thay file cũ trên server (cùng tên <SBD>.pdf).
-// `edited`: mở ngay sau khi sửa thông tin, hiện lời nhắc giấy đang theo
-// thông tin cũ.
-const CertificateRegenerateDialog = ({
-  candidate,
-  edited,
-  onClose,
-  onSaved,
-}) => {
+const CertificateRegenerateDialog = ({ candidate, onClose, onSaved }) => {
   const { t } = useTranslation();
   const { getErrorText, notify } = useAdminNotify();
   const [template] = useCertificateTemplate();
@@ -73,7 +66,10 @@ const CertificateRegenerateDialog = ({
     setSaving(true);
     setError('');
     try {
-      const { result } = await apis.admin.uploadCertificates([preview.file]);
+      const { result } = await apis.admin.uploadCertificates(
+        [preview.file],
+        [candidate],
+      );
       const matched = (result && result.matched) || [];
       const unmatched = (result && result.unmatched) || [];
       if (matched.length) {
@@ -102,11 +98,6 @@ const CertificateRegenerateDialog = ({
         {t('adminCertRegenTitle')}
       </DialogTitle>
       <DialogContent>
-        {edited && (
-          <Alert severity="info" className="dialog-alert regen-edited">
-            {t('adminCertRegenEdited')}
-          </Alert>
-        )}
         <p className="dialog-text regen-text">
           {t('adminCertRegenText', {
             sbd: candidate.sbd,
@@ -145,7 +136,7 @@ const CertificateRegenerateDialog = ({
       </DialogContent>
       <DialogActions>
         <AdminButton variant="text" disabled={saving} onClick={handleClose}>
-          {edited ? t('adminCertRegenLater') : t('adminClose')}
+          {t('adminClose')}
         </AdminButton>
         <AdminButton
           loading={saving}
