@@ -26,6 +26,7 @@ import useAdminNotify from '@src/hooks/useAdminNotify';
 import useDebounce from '@src/hooks/useDebounce';
 import { formatDateTime } from '@src/utils/adminDate';
 import { formatFileSize, saveBlobResponse } from '@src/utils/adminFile';
+import CertificateGenerate from './CertificateGenerate';
 import CertificateUpload from './CertificateUpload';
 import { StyledAdminCertificates } from './index.style';
 
@@ -50,6 +51,8 @@ const AdminCertificates = () => {
   const [deleting, setDeleting] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  // Tăng mỗi khi danh sách chứng chỉ đổi để khối Tạo chứng chỉ đếm lại.
+  const [changeKey, setChangeKey] = useState(0);
 
   const debouncedSearch = useDebounce(search.trim());
   const { items, total, loading, error, reload } = useAdminList(
@@ -63,6 +66,11 @@ const AdminCertificates = () => {
     },
     [],
   );
+
+  const handleChanged = () => {
+    reload();
+    setChangeKey((key) => key + 1);
+  };
 
   useEffect(() => {
     setPage(1);
@@ -96,7 +104,7 @@ const AdminCertificates = () => {
       await apis.admin.deleteCertificate(deleting.id);
       notify('success', 'adminCertificateDeleted', deleting.sbd);
       setDeleting(null);
-      reload();
+      handleChanged();
     } catch (requestError) {
       setDeleteError(getErrorText(requestError, 'adminDeleteFailed'));
     }
@@ -205,7 +213,9 @@ const AdminCertificates = () => {
         description={t('adminCertificatesDescription')}
       />
 
-      <CertificateUpload onUploaded={reload} />
+      <CertificateGenerate refreshKey={changeKey} onGenerated={handleChanged} />
+
+      <CertificateUpload onUploaded={handleChanged} />
 
       <AdminCard
         title={t('adminCertificatesListTitle')}
