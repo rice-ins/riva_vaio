@@ -12,6 +12,7 @@ import { LockOutlined as LockIcon } from '@mui/icons-material';
 import apis from '@src/apis';
 import AdminButton from '@src/new-components/AdminButton';
 import AdminCard from '@src/new-components/AdminCard';
+import AdminConfirmDialog from '@src/new-components/AdminConfirmDialog';
 import AdminPageHeader from '@src/new-components/AdminPageHeader';
 import AdminStatusChip from '@src/new-components/AdminStatusChip';
 import useAdminNotify from '@src/hooks/useAdminNotify';
@@ -50,6 +51,7 @@ const AdminSettings = () => {
   const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [confirming, setConfirming] = useState(false);
 
   const apply = (next) => {
     setSettings(next);
@@ -98,6 +100,8 @@ const AdminSettings = () => {
   const locked = !!(settings && settings.sbdPrefixLocked);
   const prefixChanged = 'sbdPrefix' in changes;
   const prefixInvalid = prefixChanged && !PREFIX_PATTERN.test(form.sbdPrefix);
+  // Đổi mã khi đã cấp SBD thì server thay mọi SBD vòng 2: phải hỏi lại.
+  const issued = !!(settings && settings.sbd2Issued);
 
   const handleSave = async () => {
     setSaving(true);
@@ -109,7 +113,7 @@ const AdminSettings = () => {
       notify('success', 'adminSettingsSaved');
     } catch (requestError) {
       setSaveError(getErrorText(requestError, 'adminSaveFailed'));
-      // Mã đã bị khóa ở phía server (vừa có SBD được cấp): tải lại trạng thái.
+      // Mã đã bị khóa ở phía server (vừa bật công bố): tải lại trạng thái.
       if (getApiError(requestError).errorCode === 'SBD_PREFIX_LOCKED') {
         try {
           const { result } = await apis.admin.getSettings();
@@ -121,6 +125,7 @@ const AdminSettings = () => {
       }
     }
     setSaving(false);
+    setConfirming(false);
   };
 
   const handleDiscard = () => {
@@ -239,7 +244,11 @@ const AdminSettings = () => {
               {t('adminPrefixLockedNotice')}
             </Alert>
           ) : (
-            <Alert severity="warning">{t('adminPrefixLockWarning')}</Alert>
+            <Alert severity="warning">
+              {t(
+                issued ? 'adminPrefixReissueWarning' : 'adminPrefixLockWarning',
+              )}
+            </Alert>
           )}
         </AdminCard>
 
@@ -322,12 +331,29 @@ const AdminSettings = () => {
           <AdminButton
             loading={saving}
             disabled={!dirty || prefixInvalid}
-            onClick={handleSave}
+            onClick={
+              prefixChanged && issued ? () => setConfirming(true) : handleSave
+            }
           >
             {t('adminSaveSettings')}
           </AdminButton>
         </div>
       </div>
+
+      <AdminConfirmDialog
+        open={confirming}
+        danger
+        title={t('adminPrefixReissueTitle')}
+        confirmLabel={t('adminPrefixReissueConfirm')}
+        loading={saving}
+        onConfirm={handleSave}
+        onClose={() => setConfirming(false)}
+      >
+        {t('adminPrefixReissueText', {
+          from: settings.sbdPrefix,
+          to: form.sbdPrefix,
+        })}
+      </AdminConfirmDialog>
     </StyledAdminSettings>
   );
 };
