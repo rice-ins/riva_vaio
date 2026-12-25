@@ -90,3 +90,53 @@ export const StyledCandidateEditDialog = styled(StyledAdminDialog)`
     }
   }
 `;
+
+export const StyledCandidateExportDialog = styled(StyledAdminDialog)`
+  .export-text {
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: ${COLOR.textSecondary};
+  }
+
+  .export-all {
+    display: flex;
+    margin-right: 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid ${COLOR.border};
+  }
+
+  .export-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    padding-top: 4px;
+  }
+
+  .MuiFormControlLabel-root {
+    margin-right: 0;
+  }
+
+  .MuiFormControlLabel-label {
+    font-family: inherit;
+    font-size: 14px;
+    color: ${COLOR.text};
+  }
+
+  .export-all .MuiFormControlLabel-label {
+    font-weight: 700;
+  }
+
+  .export-hint {
+    min-height: 20px;
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: ${COLOR.error};
+  }
+
+  @media (max-width: 400px) {
+    .export-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+`;

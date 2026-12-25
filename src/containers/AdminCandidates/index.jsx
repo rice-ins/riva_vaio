@@ -31,6 +31,7 @@ import { getApiError } from '@src/utils/apiError';
 import { formatDate } from '@src/utils/adminDate';
 import { saveBlobResponse } from '@src/utils/adminFile';
 import CandidateEditDialog from './CandidateEditDialog';
+import CandidateExportDialog from './CandidateExportDialog';
 import Round1ImportDialog from './Round1ImportDialog';
 import Round2ImportDialog from './Round2ImportDialog';
 import { StyledAdminCandidates } from './index.style';
@@ -71,6 +72,7 @@ const AdminCandidates = () => {
   const [deleting, setDeleting] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [exportOpen, setExportOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   const debouncedSearch = useDebounce(search.trim());
@@ -118,11 +120,16 @@ const AdminCandidates = () => {
     setHasCertificate('');
   };
 
-  const handleExport = async () => {
+  // fields: các trường được chọn trong hộp thoại; null là xuất đủ cột.
+  const handleExport = async (fields) => {
     setExporting(true);
     try {
-      const response = await apis.admin.exportCandidates(filters);
+      const response = await apis.admin.exportCandidates({
+        ...filters,
+        fields: fields ? fields.join(',') : '',
+      });
       saveBlobResponse(response, t('adminCandidatesExportFile'));
+      setExportOpen(false);
     } catch (requestError) {
       notifyError(requestError, 'adminExportFailed');
     }
@@ -300,9 +307,8 @@ const AdminCandidates = () => {
             <AdminButton
               variant="outlined"
               startIcon={<ExportIcon />}
-              loading={exporting}
               disabled={total === 0}
-              onClick={handleExport}
+              onClick={() => setExportOpen(true)}
             >
               {t('adminExportExcel')}
             </AdminButton>
@@ -435,6 +441,13 @@ const AdminCandidates = () => {
         open={importing === 'round2'}
         onClose={() => setImporting('')}
         onImported={reload}
+      />
+      <CandidateExportDialog
+        open={exportOpen}
+        total={total}
+        loading={exporting}
+        onExport={handleExport}
+        onClose={() => setExportOpen(false)}
       />
       <CandidateEditDialog
         candidate={editing}
